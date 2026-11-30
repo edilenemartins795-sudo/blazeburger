@@ -919,17 +919,46 @@ async function carregarLoja(){
   }
 }
 
+/* Quem decide se a loja esta aberta e' o SERVIDOR (fuso de Brasilia).
+   O site nunca calcula isso por conta propria. */
+let ultimaSituacao = null;      // null = ainda nao sabemos
+
 function statusLoja(){
-  const agora = new Date();
-  const h = agora.getHours() + agora.getMinutes()/60;
-  const aberto = h >= LOJA.abreAs && h <= LOJA.fechaAs;
   const el = $('status-loja');
+
+  if (ultimaSituacao === null){
+    el.className = 'status';
+    el.style.background = 'var(--carvao2)';
+    el.style.color = 'var(--cinza)';
+    el.style.border = '1px solid var(--borda)';
+    el.innerHTML = '<span class="pt"></span>conferindo o horário...';
+    return;
+  }
+
+  const aberto = ultimaSituacao;
+  el.style.background = '';
+  el.style.color = '';
+  el.style.border = '';
   el.className = 'status ' + (aberto ? 'aberto' : 'fechado');
   el.innerHTML = '<span class="pt"></span>' + (aberto
     ? 'Aberto agora'
     : 'Fechado agora — ' + (LOJA.textoHoje || 'voltamos no horário'));
-  // loja fechada = sem pedido
   bloquearPedido(!aberto);
+}
+
+/* busca a situacao no servidor e redesenha */
+async function buscarSituacao(){
+  try {
+    const r = await fetch('/api/situacao');
+    if (!r.ok) throw new Error('falha');
+    const d = await r.json();
+    ultimaSituacao = !!(d.situacao && d.situacao.aberto);
+    if (d.textoHoje) LOJA.textoHoje = d.textoHoje;
+    statusLoja();
+  } catch(e){
+    // sem resposta: mantem o ultimo estado conhecido
+    console.warn('nao consegui consultar a situacao');
+  }
 }
 
 /* --------------------------- BLOQUEIO QUANDO FECHADO --------------------------- */
@@ -1234,6 +1263,16 @@ function ligarFonte(){
     if (p && p.status) { renderAcompanhamento(p); }
   });
   fonte.addEventListener('status', () => atualizarAcompanhamento());
+  fonte.addEventListener('situacao', ev => {
+    try {
+      const d = JSON.parse(ev.data);
+      if (d.situacao && typeof d.situacao.aberto === 'boolean'){
+        ultimaSituacao = d.situacao.aberto;
+        if (d.textoHoje) LOJA.textoHoje = d.textoHoje;
+        statusLoja();
+      }
+    } catch(e){}
+  });
   fonte.addEventListener('mensagem', ev => {
     const m = JSON.parse(ev.data);
     adicionarMensagem(m);
@@ -1549,6 +1588,8 @@ function toast(msg, erro){
 
 /* --------------------------- INICIA --------------------------- */
 carregarLoja();
+buscarSituacao();
+setInterval(buscarSituacao, 60000);
 
 // se o cliente recarregar a página, tenta recuperar o último pedido
 const ultimo = localStorage.getItem('blaze_ultimo_pedido');

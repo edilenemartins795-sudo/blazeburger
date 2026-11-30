@@ -427,6 +427,43 @@
     .ed-dupla{grid-template-columns:1fr 100px}
     .ed-acoes{grid-template-columns:1fr}
   }
+
+  /* ================= CANCELAMENTO ================= */
+  .canc-fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:280;display:none;
+    align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);
+  }
+  .canc-fundo.on{display:flex}
+  .canc-caixa{
+    background:var(--carvao);border:1.5px solid var(--borda2);border-radius:17px;
+    max-width:440px;width:100%;max-height:92vh;overflow:auto;
+  }
+  .canc-top{padding:15px 17px;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:10px}
+  .canc-top h3{font-size:1rem;font-weight:800;flex:1;color:#ff8b7d}
+  .canc-corpo{padding:17px}
+  .canc-dica{
+    font-size:.78rem;color:var(--cinza);background:#170f08;border-left:3px solid var(--brasa);
+    padding:9px 12px;border-radius:0 9px 9px 0;margin-bottom:14px;line-height:1.5;
+  }
+  .canc-motivos{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .canc-motivo{
+    text-align:left;padding:10px 13px;border-radius:10px;font-size:.82rem;font-weight:600;
+    background:#170f08;border:1.5px solid var(--borda);color:var(--creme);transition:.15s;
+  }
+  .canc-motivo:hover{border-color:var(--borda2)}
+  .canc-motivo.on{border-color:var(--brasa);background:rgba(194,56,31,.12);color:#ffb3a3}
+  .canc-campo label{
+    font-size:.69rem;color:var(--cinza);font-weight:800;text-transform:uppercase;
+    letter-spacing:.4px;margin-bottom:4px;display:block;
+  }
+  .canc-campo textarea{
+    width:100%;background:#170f08;border:1.5px solid var(--borda);border-radius:9px;
+    padding:10px 12px;color:var(--creme);font-size:.85rem;font-family:inherit;min-height:64px;
+  }
+  .canc-campo textarea:focus{outline:none;border-color:var(--brasa)}
+  .canc-acoes{padding:0 17px 17px;display:grid;gap:8px}
+  .canc-confirmar{background:var(--brasa);color:#fff}
+  .canc-confirmar:hover{background:#e04232}
 </style>
 </head>
 <body>
@@ -567,6 +604,30 @@
       <div class="ed-aviso-barra" id="ed-aviso"></div>
       <button class="cb principal" id="ed-salvar" style="padding:13px">💾 Salvar cardápio</button>
       <button class="cb cinza" id="ed-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CANCELAR / RECUSAR PEDIDO ================= -->
+<div class="canc-fundo" id="canc-fundo">
+  <div class="canc-caixa">
+    <div class="canc-top">
+      <h3 id="canc-titulo">Cancelar pedido</h3>
+      <button class="mod-x" id="canc-fechar">x</button>
+    </div>
+    <div class="canc-corpo">
+      <div class="canc-dica" id="canc-dica">
+        O cliente vai ver este pedido como <b>cancelado</b>, com o motivo abaixo.
+      </div>
+      <div class="canc-motivos" id="canc-motivos"></div>
+      <div class="canc-campo">
+        <label for="canc-obs">Motivo (o cliente vai ler isto)</label>
+        <textarea id="canc-obs" placeholder="Ex.: acabou o bacon, fora da área de entrega..."></textarea>
+      </div>
+    </div>
+    <div class="canc-acoes">
+      <button class="cb canc-confirmar" id="canc-ok" style="padding:13px">🚫 Confirmar cancelamento</button>
+      <button class="cb cinza" id="canc-voltar">Voltar sem cancelar</button>
     </div>
   </div>
 </div>
@@ -807,21 +868,27 @@ function cardHTML(p){
   let acoes = '';
   if (p.status === 'novo'){
     acoes = '<div class="c-linha-btn um"><button class="cb fogo" data-st="' + p.id + '" data-para="preparo">⚡ Aceitar e iniciar prazo</button></div>' +
-            '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="cancelado">✕ Recusar</button>' +
+            '<div class="c-linha-btn"><button class="cb cinza" data-cancelar="' + p.id + '">✕ Recusar</button>' +
             '<button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button></div>';
   } else if (p.status === 'preparo'){
     const alvo = p.modo === 'entrega' ? 'saiu' : 'concluido';
     const rotulo = p.modo === 'entrega' ? '🛵 Despachar' : '✅ Pronto p/ retirada';
     acoes = '<div class="c-linha-btn um"><button class="cb roxo" data-st="' + p.id + '" data-para="' + alvo + '">' + rotulo + '</button></div>' +
             '<div class="c-linha-btn"><button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button>' +
-            '<button class="cb verde" data-st="' + p.id + '" data-para="concluido">✔ Concluir</button></div>';
+            '<button class="cb verde" data-st="' + p.id + '" data-para="concluido">✔ Concluir</button></div>' +
+            '<button class="cb cinza" data-cancelar="' + p.id + '">🚫 Cancelar pedido</button>';
   } else if (p.status === 'saiu'){
     acoes = '<div class="c-linha-btn um"><button class="cb verde" data-st="' + p.id + '" data-para="concluido">✅ Pedido entregue</button></div>' +
             '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="preparo">↩ Voltar</button>' +
-            '<button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button></div>';
+            '<button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button></div>' +
+            '<button class="cb cinza" data-cancelar="' + p.id + '">🚫 Cancelar pedido</button>';
   } else if (p.status === 'cancelado'){
     acoes = '<div class="c-linha-btn um"><button class="cb cinza" data-st="' + p.id + '" data-para="novo">↩ Reabrir</button></div>' +
             '<button class="cb cinza" data-apagar="' + p.id + '">Apagar</button>';
+    if (p.motivoCancelamento){
+      acoes = '<div class="c-obs" style="margin-top:0"><b>Motivo do cancelamento</b>' +
+              esc(p.motivoCancelamento) + '</div>' + acoes;
+    }
   } else {
     acoes = '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="preparo">↩ Reabrir</button>' +
             '<button class="cb principal" data-print="' + p.id + '">🖨️ Reimprimir</button></div>';
@@ -865,6 +932,7 @@ function render(){
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => mudarStatus(Number(b.dataset.st), b.dataset.para));
   document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = () => apagar(Number(b.dataset.apagar)));
   document.querySelectorAll('[data-detalhe]').forEach(b => b.onclick = () => abrirDetalhe(Number(b.dataset.detalhe)));
+  document.querySelectorAll('[data-cancelar]').forEach(b => b.onclick = () => abrirCancelamento(Number(b.dataset.cancelar)));
 }
 
 /* --------------------------- DETALHE + CHAT --------------------------- */
@@ -1087,6 +1155,83 @@ $('btn-pedido-teste').onclick = async () => {
   const m = modelos[Math.floor(Math.random()*modelos.length)];
   try { await api('/api/pedido', m); toast('Pedido de teste enviado 🧪'); }
   catch(e){ toast('Não consegui criar o pedido de teste', true); }
+};
+
+/* --------------------------- CANCELAR PEDIDO --------------------------- */
+const MOTIVOS = [
+  'Acabou um ingrediente',
+  'Fora da área de entrega',
+  'Muita demanda no momento',
+  'Não consegui falar com o cliente',
+  'Endereço não localizado'
+];
+let cancelandoId = null;
+let motivoEscolhido = '';
+
+function abrirCancelamento(id){
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  cancelandoId = id;
+  motivoEscolhido = '';
+
+  const novo = (p.status === 'novo');
+  document.getElementById('canc-titulo').textContent =
+    novo ? 'Recusar pedido ' + p.numPedido : 'Cancelar pedido ' + p.numPedido;
+  document.getElementById('canc-dica').innerHTML = novo
+    ? 'O cliente vai ver este pedido como <b>recusado</b>, com o motivo abaixo.'
+    : 'O pedido já está em andamento. O cliente vai ver como <b>cancelado</b>, com o motivo abaixo.';
+
+  document.getElementById('canc-motivos').innerHTML = MOTIVOS.map(function(m, i){
+    return '<button class="canc-motivo" data-motivo="' + i + '">' + m + '</button>';
+  }).join('');
+
+  document.querySelectorAll('[data-motivo]').forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll('[data-motivo]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      motivoEscolhido = MOTIVOS[Number(b.dataset.motivo)];
+      document.getElementById('canc-obs').value = motivoEscolhido;
+    };
+  });
+
+  document.getElementById('canc-obs').value = '';
+  document.getElementById('canc-fundo').classList.add('on');
+}
+
+async function confirmarCancelamento(){
+  if (!cancelandoId) return;
+  const motivo = document.getElementById('canc-obs').value.trim()
+                 || motivoEscolhido || 'Sem motivo informado';
+
+  const btn = document.getElementById('canc-ok');
+  btn.disabled = true;
+  btn.textContent = 'Cancelando...';
+  try {
+    await api('/api/status', { id: cancelandoId, status: 'cancelado', motivo: motivo });
+    const i = pedidos.findIndex(x => x.id === cancelandoId);
+    if (i >= 0){
+      pedidos[i].status = 'cancelado';
+      pedidos[i].motivoCancelamento = motivo;
+    }
+    document.getElementById('canc-fundo').classList.remove('on');
+    render(); renderHist();
+    toast('🚫 Pedido cancelado — o cliente já foi avisado');
+  } catch(e){
+    toast('Não consegui cancelar o pedido', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚫 Confirmar cancelamento';
+    cancelandoId = null;
+  }
+}
+
+document.getElementById('canc-ok').onclick = confirmarCancelamento;
+document.getElementById('canc-fechar').onclick = function(){
+  document.getElementById('canc-fundo').classList.remove('on'); cancelandoId = null;
+};
+document.getElementById('canc-voltar').onclick = document.getElementById('canc-fechar').onclick;
+document.getElementById('canc-fundo').onclick = function(e){
+  if (e.target === document.getElementById('canc-fundo')) document.getElementById('canc-fechar').onclick();
 };
 
 /* --------------------------- HORARIO DE FUNCIONAMENTO --------------------------- */

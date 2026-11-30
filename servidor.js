@@ -583,6 +583,17 @@ const servidor = http.createServer(async (req, res) => {
     } else if (['novo','preparo','saiu','concluido','cancelado'].includes(d.status)){
       p.status = d.status;
       if (d.status === 'novo'){ p.aceitoEm = null; p.aceitoEmTexto = null; p.prazoEm = null; }
+
+      // cancelamento: guarda o motivo e o momento
+      if (d.status === 'cancelado'){
+        p.motivoCancelamento = limpo(d.motivo, 300);
+        p.canceladoEm = agora().toISOString();
+        p.canceladoEmTexto = carimbo();
+        console.log('  🚫 Pedido ' + p.numPedido + ' cancelado' +
+                    (p.motivoCancelamento ? ' — motivo: ' + p.motivoCancelamento : ''));
+      } else {
+        p.motivoCancelamento = '';
+      }
     }
     salvar();
     avisarPainel('status', { id:p.id, status:p.status, prazoEm:p.prazoEm });

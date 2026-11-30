@@ -347,6 +347,86 @@
     box-shadow:0 0 0 3px rgba(194,56,31,.2);
   }
   .aviso-loja.on{display:flex}
+
+  /* ================= EDITOR DE CARDÁPIO ================= */
+  .ed-fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:260;display:none;
+    align-items:flex-start;justify-content:center;padding:16px;backdrop-filter:blur(4px);
+    overflow-y:auto;
+  }
+  .ed-fundo.on{display:flex}
+  .ed-caixa{
+    background:var(--carvao);border:1.5px solid var(--borda2);border-radius:17px;
+    max-width:900px;width:100%;margin:auto;
+  }
+  .ed-top{
+    padding:14px 18px;border-bottom:1px solid var(--borda);display:flex;
+    align-items:center;gap:10px;position:sticky;top:0;background:var(--carvao);
+    border-radius:17px 17px 0 0;z-index:3;
+  }
+  .ed-top h3{font-size:1rem;font-weight:800;flex:1}
+  .ed-corpo{padding:16px 18px}
+  .ed-dica{
+    font-size:.76rem;color:var(--cinza);background:#170f08;border-left:3px solid var(--amarelo);
+    padding:9px 12px;border-radius:0 9px 9px 0;margin-bottom:15px;line-height:1.5;
+  }
+  .ed-cat{margin-bottom:20px}
+  .ed-cat>h4{
+    font-size:.85rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--amarelo);margin-bottom:9px;padding-bottom:6px;
+    border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:8px;
+  }
+  .ed-cat>h4 span{background:var(--carvao2);color:var(--cinza);font-size:.66rem;
+    padding:2px 8px;border-radius:999px}
+  .ed-item{
+    border:1.5px solid var(--borda);border-radius:12px;margin-bottom:9px;
+    background:linear-gradient(180deg,#241a11,var(--carvao));overflow:hidden;
+  }
+  .ed-item-cab{
+    display:grid;grid-template-columns:1fr 110px 40px;gap:9px;align-items:center;
+    padding:11px 12px;cursor:pointer;
+  }
+  .ed-item-cab .nm{font-size:.86rem;font-weight:800;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .ed-item-cab .pr{font-size:.85rem;font-weight:900;color:var(--amarelo);text-align:right}
+  .ed-item-cab .ab{color:var(--cinza);text-align:center;font-size:1rem;transition:.2s}
+  .ed-item.aberto .ed-item-cab .ab{color:var(--amarelo);transform:rotate(180deg)}
+  .ed-corpo-item{display:none;padding:0 12px 13px;border-top:1px solid var(--borda)}
+  .ed-item.aberto .ed-corpo-item{display:block}
+  .ed-campo{margin-top:11px}
+  .ed-campo label{font-size:.69rem;color:var(--cinza);font-weight:800;text-transform:uppercase;
+    letter-spacing:.4px;margin-bottom:4px;display:block}
+  .ed-campo input,.ed-campo textarea{
+    width:100%;background:#170f08;border:1.5px solid var(--borda);border-radius:9px;
+    padding:9px 11px;color:var(--creme);font-size:.84rem;font-family:inherit;
+  }
+  .ed-campo input:focus,.ed-campo textarea:focus{outline:none;border-color:var(--amarelo)}
+  .ed-campo textarea{min-height:56px;resize:vertical}
+  .ed-dupla{display:grid;grid-template-columns:1fr 120px;gap:9px}
+  .ed-grupo{
+    background:#170f08;border-radius:10px;padding:10px 11px;margin-top:11px;
+    border:1px solid var(--borda);
+  }
+  .ed-grupo-cab{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .ed-grupo-cab h5{font-size:.76rem;font-weight:900;flex:1}
+  .ed-grupo-cab .reg{font-size:.6rem;font-weight:800;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;background:rgba(242,183,5,.14);color:var(--amarelo)}
+  .ed-opc{display:grid;grid-template-columns:1fr 96px;gap:8px;margin-bottom:5px}
+  .ed-opc input{
+    background:#100a05;border:1.5px solid var(--borda);border-radius:8px;
+    padding:7px 10px;color:var(--creme);font-size:.79rem;font-family:inherit;width:100%;
+  }
+  .ed-opc input:focus{outline:none;border-color:var(--amarelo)}
+  .ed-acoes{padding:0 18px 18px;display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  .ed-aviso-barra{
+    grid-column:1 / -1;font-size:.74rem;color:var(--cinza);text-align:center;
+    padding:4px 0;
+  }
+  @media(max-width:600px){
+    .ed-item-cab{grid-template-columns:1fr 90px 34px}
+    .ed-dupla{grid-template-columns:1fr 100px}
+    .ed-acoes{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -376,6 +456,7 @@
     <div class="sw" id="sw-som" title="Alerta sonoro em pedido novo">
       <span class="tr"></span><span>Som</span>
     </div>
+    <button class="bt" id="btn-cardapio">📝 Cardápio</button>
     <button class="bt" id="btn-horario">🕒 Horário</button>
     <button class="bt" id="btn-teste-som">🔔 Testar som</button>
     <button class="bt" id="btn-teste-print">🖨️ Teste de impressão</button>
@@ -464,6 +545,28 @@
     <div class="hor-acoes">
       <button class="cb principal" id="hor-salvar" style="padding:13px">💾 Salvar horário</button>
       <button class="cb cinza" id="hor-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDITOR DE CARDAPIO ================= -->
+<div class="ed-fundo" id="ed-fundo">
+  <div class="ed-caixa">
+    <div class="ed-top">
+      <h3>📝 Editar cardápio</h3>
+      <button class="mod-x" id="ed-fechar">x</button>
+    </div>
+    <div class="ed-corpo">
+      <div class="ed-dica">
+        Altere o nome, a descrição, o preço e os complementos. Ao salvar, o site do cliente
+        atualiza na hora — sem precisar mexer em código nem subir arquivo de novo.
+      </div>
+      <div id="ed-lista"></div>
+    </div>
+    <div class="ed-acoes">
+      <div class="ed-aviso-barra" id="ed-aviso"></div>
+      <button class="cb principal" id="ed-salvar" style="padding:13px">💾 Salvar cardápio</button>
+      <button class="cb cinza" id="ed-cancelar">Cancelar</button>
     </div>
   </div>
 </div>
@@ -1133,6 +1236,128 @@ document.getElementById('hor-fundo').onclick = function(e){
   if (e.target === document.getElementById('hor-fundo')) document.getElementById('hor-fundo').classList.remove('on');
 };
 document.getElementById('hor-salvar').onclick = salvarHorario;
+
+/* --------------------------- EDITOR DE CARDÁPIO --------------------------- */
+let cardapioEdit = null;
+
+async function abrirEditor(){
+  try {
+    const r = await fetch('/api/cardapio');
+    const d = await r.json();
+    cardapioEdit = JSON.parse(JSON.stringify(d.cardapio || []));
+    desenharEditor();
+    document.getElementById('ed-fundo').classList.add('on');
+  } catch(e){ toast('Não consegui abrir o cardápio', true); }
+}
+
+function desenharEditor(){
+  const cats = [];
+  cardapioEdit.forEach((it, i) => { if (!cats.includes(it.cat)) cats.push(it.cat); });
+
+  let html = '';
+  cats.forEach(cat => {
+    const itens = cardapioEdit.map((it, i) => ({...it, _i:i})).filter(it => it.cat === cat);
+    html += '<div class="ed-cat"><h4>' + cat + ' <span>' + itens.length + ' itens</span></h4>';
+
+    itens.forEach(it => {
+      const i = it._i;
+      html += '<div class="ed-item" data-item="' + i + '">'
+           +  '<div class="ed-item-cab" data-abre="' + i + '">'
+           +    '<span class="nm">' + (it.nome || '(sem nome)') + '</span>'
+           +    '<span class="pr">R$ ' + (Number(it.preco) || 0).toFixed(2).replace('.', ',') + '</span>'
+           +    '<span class="ab">▾</span>'
+           +  '</div>'
+           +  '<div class="ed-corpo-item">'
+           +    '<div class="ed-campo"><label>Nome</label>'
+           +      '<input data-campo="nome" data-i="' + i + '" value="' + (it.nome || '').replace(/"/g,'&quot;') + '"></div>'
+           +    '<div class="ed-dupla">'
+           +      '<div class="ed-campo"><label>Descrição</label>'
+           +        '<textarea data-campo="desc" data-i="' + i + '">' + (it.desc || '') + '</textarea></div>'
+           +      '<div class="ed-campo"><label>Preço</label>'
+           +        '<input data-campo="preco" data-i="' + i + '" value="' + (Number(it.preco) || 0) + '"></div>'
+           +    '</div>';
+
+      (it.grupos || []).forEach((g, gi) => {
+        html += '<div class="ed-grupo">'
+             +  '<div class="ed-grupo-cab"><h5>' + (g.nome || '') + '</h5>'
+             +  '<span class="reg">' + (g.obrigatorio ? 'obrigatório' : 'opcional') + '</span></div>';
+        (g.opcoes || []).forEach((o, oi) => {
+          html += '<div class="ed-opc">'
+               +  '<input data-g="' + i + '" data-gi="' + gi + '" data-oi="' + oi + '" data-ocampo="nome" value="' + (o.nome||'').replace(/"/g,'&quot;') + '">'
+               +  '<input data-g="' + i + '" data-gi="' + gi + '" data-oi="' + oi + '" data-ocampo="preco" value="' + (Number(o.preco)||0) + '">'
+               +  '</div>';
+        });
+        html += '</div>';
+      });
+
+      html += '</div></div>';
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('ed-lista').innerHTML = html || '<p style="color:var(--cinza)">Cardápio vazio</p>';
+
+  // abrir/fechar item
+  document.querySelectorAll('[data-abre]').forEach(el => el.onclick = () => {
+    el.parentElement.classList.toggle('aberto');
+  });
+
+  // campos do item
+  document.querySelectorAll('#ed-lista [data-campo]').forEach(inp => {
+    inp.onchange = () => {
+      const i = Number(inp.dataset.i);
+      const c = inp.dataset.campo;
+      if (c === 'preco') cardapioEdit[i].preco = Math.max(0, Number(String(inp.value).replace(',', '.')) || 0);
+      else cardapioEdit[i][c] = inp.value;
+      marcarAlterado();
+    };
+  });
+
+  // opções dos grupos
+  document.querySelectorAll('#ed-lista [data-ocampo]').forEach(inp => {
+    inp.onchange = () => {
+      const i = Number(inp.dataset.g), gi = Number(inp.dataset.gi), oi = Number(inp.dataset.oi);
+      const c = inp.dataset.ocampo;
+      const opc = cardapioEdit[i].grupos[gi].opcoes[oi];
+      if (c === 'preco') opc.preco = Math.max(0, Number(String(inp.value).replace(',', '.')) || 0);
+      else opc.nome = inp.value;
+      marcarAlterado();
+    };
+  });
+}
+
+let alterado = false;
+function marcarAlterado(){
+  alterado = true;
+  document.getElementById('ed-aviso').textContent = '● Alterações não salvas';
+  document.getElementById('ed-aviso').style.color = 'var(--amarelo)';
+}
+
+async function salvarEditor(){
+  try {
+    const r = await fetch('/api/cardapio', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ cardapio: cardapioEdit })
+    });
+    if (!r.ok) throw new Error('falha');
+    const d = await r.json();
+    alterado = false;
+    document.getElementById('ed-fundo').classList.remove('on');
+    toast('📝 Cardápio salvo — o site já está atualizado');
+    carregar();
+  } catch(e){ toast('Não consegui salvar o cardápio', true); }
+}
+
+document.getElementById('btn-cardapio').onclick = abrirEditor;
+document.getElementById('ed-fechar').onclick = function(){
+  if (alterado && !confirm('Sair sem salvar as alterações?')) return;
+  document.getElementById('ed-fundo').classList.remove('on');
+};
+document.getElementById('ed-cancelar').onclick = document.getElementById('ed-fechar').onclick;
+document.getElementById('ed-fundo').onclick = function(e){
+  if (e.target === document.getElementById('ed-fundo')) document.getElementById('ed-fechar').onclick();
+};
+document.getElementById('ed-salvar').onclick = salvarEditor;
 
 /* --------------------------- TEMPO REAL --------------------------- */
 function conectar(){

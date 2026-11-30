@@ -122,6 +122,9 @@ let proximoNumero = 1001;
 let aceiteAutomatico = CONFIG.aceiteAutomatico;
 let funcionamento = JSON.parse(JSON.stringify(CONFIG.funcionamento));
 
+// o cardápio pode ser editado pelo painel; começa com o do CONFIG
+let cardapio = JSON.parse(JSON.stringify(CONFIG.cardapio));
+
 // Se existir a variável HORARIO no Render (JSON), ela tem prioridade.
 // Assim o horário não se perde quando o serviço reinicia.
 try {
@@ -142,6 +145,7 @@ function carregar(){
       proximoNumero = d.proximoNumero || 1001;
       if (typeof d.aceiteAutomatico === 'boolean') aceiteAutomatico = d.aceiteAutomatico;
       if (d.funcionamento && typeof d.funcionamento === 'object') funcionamento = d.funcionamento;
+      if (Array.isArray(d.cardapio) && d.cardapio.length) cardapio = d.cardapio;
       console.log('[dados] ' + pedidos.length + ' pedido(s) carregado(s).');
     }
   } catch(e){ console.warn('[dados] erro ao ler:', e.message); }
@@ -152,7 +156,7 @@ function salvar(){
   clearTimeout(gravando);
   gravando = setTimeout(() => {
     try {
-      fs.writeFileSync(ARQ, JSON.stringify({pedidos, proximoNumero, aceiteAutomatico, funcionamento}, null, 2));
+      fs.writeFileSync(ARQ, JSON.stringify({pedidos, proximoNumero, aceiteAutomatico, funcionamento, cardapio}, null, 2));
     } catch(e){
       console.warn('[dados] erro ao gravar:', e.message);
       console.warn('[dados] pasta usada: ' + PASTA_DADOS);
@@ -226,6 +230,7 @@ function corpo(req){
 }
 
 const limpo = (s, max) => String(s == null ? '' : s).replace(/[<>]/g,'').trim().slice(0, max || 300);
+const limpo_ = limpo;
 const agora = () => new Date();
 
 function carimbo(){
@@ -460,7 +465,7 @@ const servidor = http.createServer(async (req, res) => {
         taxaEntrega: CONFIG.taxaEntrega, pedidoMinimo: CONFIG.pedidoMinimo,
         prazoEntrega: CONFIG.prazoEntrega, prazoRetirada: CONFIG.prazoRetirada
       },
-      cardapio: CONFIG.cardapio
+      cardapio: cardapio
     });
   }
 
@@ -562,6 +567,46 @@ const servidor = http.createServer(async (req, res) => {
     avisarCliente(p.id, 'status', { status:p.status, prazoEm:p.prazoEm, aceitoEm:p.aceitoEm });
     avisarCliente(p.id, 'pedido', p);
     return json(res, 200, { ok:true, pedido:p });
+  }
+
+  /* ---------- cardápio: salvar alterações (painel) ---------- */
+  if (rota === '/api/cardapio' && req.method === 'POST'){
+    if (!autorizado(req)) return pedirSenha(res);
+    const d = await corpo(req);
+    if (!d || !Array.isArray(d.cardapio)) return json(res, 400, { erro:'Cardápio inválido.' });
+
+    const limpo = [];
+    for (const it of d.cardapio){
+      if (!it || !it.nome) continue;
+      const item = {
+        cat:   limpo_(it.cat, 40) || 'Outros',
+        nome:  limpo_(it.nome, 120),
+        desc:  limpo_(it.desc, 400),
+        preco: Math.max(0, Number(it.preco) || 0)
+      };
+      if (it.tag) item.tag = limpo_(it.tag, 30);
+      if (Array.isArray(it.grupos) && it.grupos.length){
+        item.grupos = it.grupos.map(g => ({
+          id:   limpo_(g.id, 30) || 'grupo',
+          nome: limpo_(g.nome, 60),
+          obrigatorio: !!g.obrigatorio,
+          min: Math.max(0, parseInt(g.min, 10) || 0),
+          max: Math.max(1, parseInt(g.max, 10) || 1),
+          opcoes: (Array.isArray(g.opcoes) ? g.opcoes : []).map(o => ({
+            nome: limpo_(o.nome, 90),
+            preco: Math.max(0, Number(o.preco) || 0)
+          })).filter(o => o.nome)
+        })).filter(g => g.opcoes.length);
+      }
+      limpo.push(item);
+    }
+
+    if (!limpo.length) return json(res, 400, { erro:'Cardápio ficaria vazio.' });
+    cardapio = limpo;
+    salvar();
+    console.log('  📝 Cardápio atualizado pelo painel: ' + cardapio.length + ' itens');
+    avisarPainel('cardapio', { total: cardapio.length });
+    return json(res, 200, { ok:true, total: cardapio.length });
   }
 
   /* ---------- horário de funcionamento (painel) ---------- */

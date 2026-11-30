@@ -440,39 +440,6 @@
   .cronometro.estourado .tempo{color:#ff6b52}
   .cronometro .sub{font-size:.71rem;color:var(--cinza)}
 
-  /* ================= CHAT ================= */
-  .chat-caixa{
-    background:var(--carvao);border:1.5px solid var(--borda);border-radius:13px;
-    overflow:hidden;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);
-  }
-  .chat-top{
-    padding:10px 13px;background:var(--carvao2);border-bottom:1px solid var(--borda);
-    font-size:.8rem;font-weight:900;display:flex;align-items:center;gap:7px;
-  }
-  .chat-top .pt{width:8px;height:8px;border-radius:50%;background:var(--verde)}
-  .chat-msgs{
-    padding:12px;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;
-    gap:8px;min-height:80px;-webkit-overflow-scrolling:touch;
-  }
-  .chat-msgs::-webkit-scrollbar{width:6px}
-  .chat-msgs::-webkit-scrollbar-thumb{background:var(--carvao2);border-radius:9px}
-  .msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:.81rem;line-height:1.4;word-break:break-word}
-  .msg.cliente{align-self:flex-end;background:var(--fogo);color:#fff;border-bottom-right-radius:4px}
-  .msg.loja{align-self:flex-start;background:var(--carvao2);color:var(--creme);border-bottom-left-radius:4px}
-  .msg .hora{display:block;font-size:.61rem;opacity:.7;margin-top:3px}
-  .chat-vazio{text-align:center;color:#5c5145;font-size:.76rem;padding:16px 0}
-  .chat-escrever{display:flex;gap:7px;padding:10px;border-top:1px solid var(--borda);background:var(--carvao2)}
-  .chat-escrever input{
-    flex:1;background:#170f08;border:1.5px solid var(--borda);border-radius:10px;
-    padding:11px 12px;color:var(--creme);font-size:16px;font-family:inherit;margin:0;
-  }
-  .chat-escrever input:focus{outline:none;border-color:var(--amarelo)}
-  .chat-enviar{
-    width:46px;height:46px;border-radius:11px;background:var(--fogo);color:#fff;
-    display:grid;place-items:center;flex:0 0 auto;
-  }
-  .chat-enviar svg{width:19px;height:19px;fill:#fff}
-
   /* ================= TOAST ================= */
   .toast{
     position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
@@ -834,7 +801,6 @@
         <div class="tot"><span>Taxa de entrega</span><span style="color:var(--verde);font-weight:800">Grátis</span></div>
         <div class="tot grande"><span>Total</span><span id="t-total">R$ 0,00</span></div>
       </div>
-      <button class="btn btn-principal" id="btn-enviar">🔥 Enviar pedido</button>
     </div>
   </div>
 </div>
@@ -887,17 +853,7 @@
         <div style="display:flex;justify-content:space-between"><span>Total</span><b id="ac-total" style="color:var(--amarelo)">—</b></div>
       </div>
 
-      <div class="chat-caixa">
-        <div class="chat-top"><span class="pt"></span> Fale com a Blaze Burger</div>
-        <div class="chat-msgs" id="chat-msgs"><div class="chat-vazio">Dúvida sobre o pedido? Escreva aqui — a gente responde.</div></div>
-        <div class="chat-escrever">
-          <input type="text" id="chat-input" placeholder="Escreva sua mensagem...">
-          <button class="chat-enviar" id="chat-enviar">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
+
   </div>
 </div>
 
@@ -1267,12 +1223,21 @@ async function confirmar(){
     const d = await r.json();
 
     pedidoAtual = d.id;
+
+    // monta a mensagem com TODAS as informacoes e abre o WhatsApp da loja
+    const zap = montarMensagemZap(d.numPedido, d.id);
+    const link = 'https://wa.me/' + LOJA.whatsapp + '?text=' + encodeURIComponent(zap);
+
     $('fundo').classList.remove('on');
     carrinho = [];
     ['f-nome','f-tel','f-rua','f-num','f-comp','f-bairro','f-ref','f-troco','f-obs']
       .forEach(id => $(id).value = '');
     renderCarrinho();
     toast('Pedido ' + d.numPedido + ' enviado! 🔥');
+
+    // abre o WhatsApp (o pedido ja foi gravado no painel tambem)
+    try { window.open(link, '_blank'); } catch(e){ console.warn(e); }
+
     abrirAcompanhamento();
 
   } catch(e){
@@ -1281,6 +1246,59 @@ async function confirmar(){
     btn.disabled = false;
     btn.textContent = '🔥 Confirmar pedido';
   }
+}
+
+/* --------------------------- MENSAGEM DO WHATSAPP --------------------------- */
+function montarMensagemZap(numPedido){
+  const agora = new Date();
+  const quando = agora.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  let m = '';
+  m += '*🍔 NOVO PEDIDO — BLAZE BURGER*\n';
+  m += 'Pedido: *' + numPedido + '*\n';
+  m += 'Data: ' + quando + '\n';
+  m += '────────────────────\n';
+
+  m += '*👤 CLIENTE*\n';
+  m += 'Nome: ' + ($('f-nome') ? $('f-nome').value.trim() : '') + '\n';
+  m += 'Telefone: ' + ($('f-tel') ? $('f-tel').value.trim() : '') + '\n';
+  m += '────────────────────\n';
+
+  m += '*🛒 ITENS*\n';
+  carrinho.forEach(function(l){
+    m += '• ' + l.qtd + 'x ' + l.nome + ' — ' + R$(l.preco * l.qtd) + '\n';
+    if (l.resumo) m += '    ↳ ' + l.resumo + '\n';
+  });
+  m += '────────────────────\n';
+
+  m += '*💰 VALORES*\n';
+  m += 'Subtotal: ' + R$(subtotal()) + '\n';
+  m += 'Entrega: ' + (taxa() > 0 ? R$(taxa()) : 'Grátis') + '\n';
+  m += 'TOTAL: *' + R$(total()) + '*\n';
+  m += '────────────────────\n';
+
+  if (modoEntrega() === 'entrega'){
+    m += '*🛵 ENTREGA EM*\n';
+    m += enderecoTexto() + '\n';
+  } else {
+    m += '*🏪 RETIRADA NA LOJA*\n';
+  }
+  m += '────────────────────\n';
+
+  m += '*💳 PAGAMENTO*\n';
+  m += pagamentoTexto() + '\n';
+
+  const obs = $('f-obs') ? $('f-obs').value.trim() : '';
+  if (obs){
+    m += '────────────────────\n';
+    m += '*📝 OBSERVAÇÕES*\n';
+    m += obs + '\n';
+  }
+
+  m += '────────────────────\n';
+  m += 'Prazo estimado: ' + (modoEntrega() === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega) + ' minutos após o aceite.';
+
+  return m;
 }
 
 /* --------------------------- ACOMPANHAMENTO --------------------------- */
@@ -1333,10 +1351,7 @@ function ligarFonte(){
       }
     } catch(e){}
   });
-  fonte.addEventListener('mensagem', ev => {
-    const m = JSON.parse(ev.data);
-    adicionarMensagem(m);
-  });
+  
 }
 
 async function atualizarAcompanhamento(){
@@ -1397,11 +1412,7 @@ function renderAcompanhamento(p){
     mostrarCronometro(p.prazoEm);
   }
 
-  // chat existente
-  if (Array.isArray(p.chat) && p.chat.length){
-    $('chat-msgs').innerHTML = '';
-    p.chat.forEach(adicionarMensagem);
-  }
+
 }
 
 /* cronômetro regressivo */
@@ -1585,30 +1596,7 @@ $('pd-add').onclick = () => {
 };
 
 /* --------------------------- CHAT --------------------------- */
-function adicionarMensagem(m){
-  const caixa = $('chat-msgs');
-  const vazio = caixa.querySelector('.chat-vazio');
-  if (vazio) vazio.remove();
-  const div = document.createElement('div');
-  div.className = 'msg ' + (m.de === 'cliente' ? 'cliente' : 'loja');
-  div.innerHTML = esc(m.texto) + '<span class="hora">' + esc(m.emTexto) + '</span>';
-  caixa.appendChild(div);
-  caixa.scrollTop = caixa.scrollHeight;
-}
 
-async function enviarMensagem(){
-  const campo = $('chat-input');
-  const texto = campo.value.trim();
-  if (!texto || !pedidoAtual) return;
-  campo.value = '';
-  adicionarMensagem({de:'cliente', texto, emTexto: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
-  try {
-    await fetch('/api/chat/cliente', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({id: pedidoAtual, texto})
-    });
-  } catch(e){ toast('Mensagem não enviada', true); }
-}
 
 /* --------------------------- EVENTOS --------------------------- */
 $('btn-enviar').onclick = abrirConfirmacao;
@@ -1620,8 +1608,8 @@ $('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').classList.re
 $('ac-fechar').onclick = () => $('fundo-acompanhar').classList.remove('on');
 $('fundo-acompanhar').onclick = e => { if (e.target === $('fundo-acompanhar')) $('fundo-acompanhar').classList.remove('on'); };
 
-$('chat-enviar').onclick = enviarMensagem;
-$('chat-input').onkeydown = e => { if (e.key === 'Enter') enviarMensagem(); };
+
+
 
 $('btn-limpar').onclick = () => {
   if (!carrinho.length) return;

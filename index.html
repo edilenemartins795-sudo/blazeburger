@@ -1224,20 +1224,31 @@ async function confirmar(){
 
     pedidoAtual = d.id;
 
-    // monta a mensagem com TODAS as informacoes e abre o WhatsApp da loja
-    const zap = montarMensagemZap(d.numPedido, d.id);
-    const link = 'https://wa.me/' + LOJA.whatsapp + '?text=' + encodeURIComponent(zap);
-
+    // 1) FECHA a tela de finalizar ANTES de tudo (é o que o cliente espera ver)
     $('fundo').classList.remove('on');
+    document.body.style.overflow = '';
+
+    // 2) monta a mensagem do WhatsApp COM os dados ainda preenchidos
+    let zap = '';
+    let link = '';
+    try {
+      zap = montarMensagemZap(d.numPedido);
+      link = 'https://wa.me/' + LOJA.whatsapp + '?text=' + encodeURIComponent(zap);
+    } catch(err){ console.warn('nao montei a mensagem:', err); }
+
+    // 3) limpa o carrinho e o formulario
     carrinho = [];
     ['f-nome','f-tel','f-rua','f-num','f-comp','f-bairro','f-ref','f-troco','f-obs']
-      .forEach(id => $(id).value = '');
+      .forEach(id => { if ($(id)) $(id).value = ''; });
     renderCarrinho();
     toast('Pedido ' + d.numPedido + ' enviado! 🔥');
 
-    // abre o WhatsApp (o pedido ja foi gravado no painel tambem)
-    try { window.open(link, '_blank'); } catch(e){ console.warn(e); }
+    // 4) abre o WhatsApp da loja
+    if (link){
+      try { window.open(link, '_blank'); } catch(err){ console.warn(err); }
+    }
 
+    // 5) abre a confirmacao de envio
     abrirAcompanhamento();
 
   } catch(e){

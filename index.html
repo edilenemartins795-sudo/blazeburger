@@ -887,6 +887,7 @@ let LOJA = {nome:'Blaze Burger', slogan:'Na brasa, do jeito certo',
 let CARDAPIO = [];   // vem sempre do servidor;
 let carrinho = [];
 let pedidoAtual = null;
+let pedidoNumero = '';
 let fonte = null;
 let PRAZOS = {entrega:60, retirada:40};
 
@@ -1239,6 +1240,10 @@ async function confirmar(){
     const d = await r.json();
 
     pedidoAtual = d.id;
+    try {
+      localStorage.setItem('blaze_ultimo_pedido', String(d.id));
+      localStorage.setItem('blaze_ultimo_numero', String(d.numPedido || ''));
+    } catch(err){ console.warn('nao guardei o pedido:', err); }
 
     // 1) FECHA TODAS as telas sobrepostas (finalizar, confira, produto)
     ['fundo','fecho-fundo','prod-fundo'].forEach(function(t){
@@ -1710,20 +1715,34 @@ setInterval(async function(){
   } catch(e){}
 }, 120000);
 
-// se o cliente recarregar a página, tenta recuperar o último pedido
-const ultimo = localStorage.getItem('blaze_ultimo_pedido');
-if (ultimo){
-  pedidoAtual = Number(ultimo);
-  fetch('/api/acompanhar/' + pedidoAtual).then(r => {
-    if (r.ok) abrirAcompanhamento();
-    else localStorage.removeItem('blaze_ultimo_pedido');
-  }).catch(() => {});
+/* ---- retoma o último pedido ao abrir ou atualizar a página ---- */
+async function retomarPedido(){
+  let id = null;
+  try { id = localStorage.getItem('blaze_ultimo_pedido'); } catch(e){}
+  if (!id) { marcarMeuPedido(); return; }
+
+  pedidoAtual = Number(id);
+  try { pedidoNumero = localStorage.getItem('blaze_ultimo_numero') || ''; } catch(e){}
+
+  try {
+    const r = await fetch('/api/acompanhar/' + pedidoAtual);
+    if (!r.ok){
+      try {
+        localStorage.removeItem('blaze_ultimo_pedido');
+        localStorage.removeItem('blaze_ultimo_numero');
+      } catch(e){}
+      pedidoAtual = null;
+      marcarMeuPedido();
+      return;
+    }
+    const p = await r.json();
+    pedidoNumero = p.numPedido || pedidoNumero;
+    marcarMeuPedido();
+    renderAcompanhamento(p);
+  } catch(e){ marcarMeuPedido(); }
 }
-const _conf = confirmar;
-confirmar = async function(){
-  await _conf();
-  if (pedidoAtual) localStorage.setItem('blaze_ultimo_pedido', String(pedidoAtual));
-};
+
+retomarPedido();
 
 /* ================= TELA DE FECHAMENTO ================= */
 function abrirFecho(){

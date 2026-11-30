@@ -99,6 +99,15 @@
     border:1.5px solid var(--borda);background:var(--carvao2);
     box-shadow:0 3px 10px rgba(0,0,0,.4);
   }
+  .social.meu-pedido{
+    background:var(--amarelo);border-color:var(--amarelo);position:relative;
+  }
+  .social.meu-pedido svg{fill:var(--marrom)}
+  .social.meu-pedido.tem::after{
+    content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;
+    background:var(--fogo);border:2px solid var(--carvao);
+  }
+
   .social.insta{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-color:transparent}
   .social.zap{background:var(--verde);border-color:transparent}
   .social svg{width:19px;height:19px;fill:#fff}
@@ -632,6 +641,10 @@
     <h1 id="t-nome">Blaze Burger</h1>
     <p id="t-slogan">Na brasa, do jeito certo</p>
   </div>
+  <button class="social meu-pedido" id="btn-meu-pedido" title="Ver o status do meu pedido">
+    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L3.2 7.7l5.4-.8z"/></svg>
+  </button>
+
   <div class="btn-social">
     <a class="social insta" id="link-insta" href="#" target="_blank" rel="noopener" title="Instagram da Blaze Burger">
       <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.88.4.4.66.8.88 1.4.17.4.37 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2-.22.6-.48 1-.88 1.4-.4.4-.8.66-1.4.88-.4.17-1 .37-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42-.6-.22-1-.48-1.4-.88-.4-.4-.66-.8-.88-1.4-.17-.4-.37-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.22-.6.48-1 .88-1.4.4-.4.8-.66 1.4-.88.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.43-1.3.83-.4.4-.63.8-.83 1.3-.16.4-.35 1-.4 2.1C2.6 9.9 2.6 10.3 2.6 12s0 2.1.07 3.3c.05 1.1.24 1.7.4 2.1.2.5.43.9.83 1.3.4.4.8.63 1.3.83.4.16 1 .35 2.1.4 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.43 1.3-.83.4-.4.63-.8.83-1.3.16-.4.35-1 .4-2.1.07-1.2.07-1.6.07-3.3s0-2.1-.07-3.3c-.05-1.1-.24-1.7-.4-2.1-.2-.5-.43-.9-.83-1.3-.4-.4-.8-.63-1.3-.83-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm6.2-8.3a1.15 1.15 0 11-2.3 0 1.15 1.15 0 012.3 0z"/></svg>
@@ -867,7 +880,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;'
 
 let LOJA = {nome:'Blaze Burger', slogan:'Na brasa, do jeito certo',
   whatsapp:'5599991292858', whatsappVisivel:'(99) 99129-2858',
-  instagram:'blazeburrguer', instagramUrl:'https://www.instagram.com/blazeburrguer/',
+  instagram:'blazeburrger', instagramUrl:'https://www.instagram.com/blazeburrger/',
   horarios:'Seg, Qua, Qui, Sex, Sáb e Dom — 19h às 23h30',
   abreAs:19, fechaAs:23.5, taxaEntrega:0, prazoEntrega:60, prazoRetirada:40};
 /* Cardapio embutido: se o servidor responder, ele sobrescreve com a versao mais recente. */
@@ -1331,8 +1344,14 @@ const ETAPAS_RETIRADA = [
   {id:'concluido', icone:'🏪', titulo:'Pronto para retirada',   desc:'Pode vir buscar!'}
 ];
 
+function marcarMeuPedido(){
+  const b = $('btn-meu-pedido');
+  if (b) b.classList.toggle('tem', !!pedidoAtual);
+}
+
 function abrirAcompanhamento(){
   $('fundo-acompanhar').classList.add('on');
+  marcarMeuPedido();
   ligarFonte();
   atualizarAcompanhamento();
 }
@@ -1620,6 +1639,11 @@ $('btn-enviar').onclick = confirmar;
 
 
 
+
+$('btn-meu-pedido').onclick = function(){
+  if (!pedidoAtual){ toast('Você ainda não fez um pedido', true); return; }
+  abrirAcompanhamento();
+};
 
 $('ac-fechar').onclick = () => $('fundo-acompanhar').classList.remove('on');
 $('fundo-acompanhar').onclick = e => { if (e.target === $('fundo-acompanhar')) $('fundo-acompanhar').classList.remove('on'); };

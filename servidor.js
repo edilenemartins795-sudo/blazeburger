@@ -473,7 +473,7 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   /* ---------- cardápio e dados da loja (público) ---------- */
-  if (rota === '/api/cardapio'){
+  if (rota === '/api/cardapio' && req.method === 'GET'){
     return json(res, 200, {
       loja: {
         nome: CONFIG.nome, slogan: CONFIG.slogan,

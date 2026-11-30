@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f2b705">
+<link rel="icon" href="/logo.png">
 <title>Blaze Burger — Peça agora</title>
 
 <style>
@@ -35,8 +36,8 @@
 
   /* ================= CAPA ================= */
   .capa{
-    position:relative;width:100%;height:118px;
-    background:linear-gradient(150deg, var(--amarelo) 0%, #e8a000 38%, var(--fogo) 100%);
+    position:relative;width:100%;height:132px;
+    background:url('/faixa.jpg') center 40%/cover no-repeat, var(--amarelo);
   }
   .capa::after{
     content:"";position:absolute;inset:0;
@@ -110,11 +111,67 @@
     box-shadow:0 0 14px rgba(232,86,42,.5);
   }
 
+  /* divisor com brasão no centro */
   .divisor{
-    height:3px;width:min(90%,1080px);margin:12px auto;
-    background:linear-gradient(90deg, transparent, var(--amarelo) 20%, var(--fogo) 50%, var(--amarelo) 80%, transparent);
-    opacity:.45;border-radius:99px;pointer-events:none;
+    position:relative;height:26px;width:min(92%,1080px);margin:14px auto;
+    display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;
   }
+  .divisor::before,.divisor::after{
+    content:"";flex:1;height:2px;border-radius:99px;
+    background:linear-gradient(90deg, transparent, var(--amarelo));
+    opacity:.5;
+  }
+  .divisor::after{background:linear-gradient(90deg, var(--amarelo), transparent)}
+  .divisor .brasa{
+    width:22px;height:22px;border-radius:50%;flex:0 0 auto;
+    background:radial-gradient(circle at 50% 60%, var(--amarelo), var(--fogo) 70%);
+    box-shadow:0 0 14px rgba(232,86,42,.6), 0 0 0 3px rgba(242,183,5,.12);
+  }
+
+  /* brasas subindo no topo do banner */
+  .banner{position:relative}
+  .banner::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+    background:
+      radial-gradient(120px 90px at 12% 95%, rgba(232,86,42,.22), transparent 70%),
+      radial-gradient(120px 90px at 88% 95%, rgba(232,86,42,.22), transparent 70%),
+      radial-gradient(220px 140px at 50% 0%, rgba(242,183,5,.14), transparent 72%);
+  }
+
+  /* cartao do item com relevo e brasa no hover */
+  .item{
+    background:linear-gradient(180deg, #261c12 0%, var(--carvao) 100%);
+    box-shadow:0 5px 16px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .item::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;
+    background:linear-gradient(180deg, var(--amarelo), var(--fogo));
+    opacity:0;transition:.18s;
+  }
+  .item:hover::before,.item:active::before{opacity:1}
+  .item:hover{
+    border-color:var(--amarelo);
+    box-shadow:0 10px 28px rgba(0,0,0,.52), 0 0 0 1px rgba(242,183,5,.22);
+  }
+  .preco{
+    display:inline-block;
+    background:linear-gradient(90deg, rgba(242,183,5,.16), transparent);
+    padding:3px 10px 3px 8px;border-radius:0 8px 8px 0;
+    border-left:3px solid var(--amarelo);
+  }
+
+  /* cabecalho da categoria mais marcado */
+  .grupo h3{
+    border-left-width:6px;
+    box-shadow:0 4px 14px rgba(0,0,0,.32);
+  }
+
+  /* selo de status com brilho */
+  .status.aberto{box-shadow:0 0 12px rgba(37,165,90,.22)}
+  .status.fechado{box-shadow:0 0 12px rgba(194,56,31,.22)}
+
+  /* botoes com pressao no toque */
+  .btn:active,.btn-add:active,.cat:active,.f-btn:active{transform:scale(.97)}
 
   /* ================= LAYOUT (base = celular) ================= */
   .wrap{max-width:1080px;margin:0 auto;padding:8px 12px 30px;display:grid;grid-template-columns:1fr;gap:18px}
@@ -279,7 +336,8 @@
   }
   footer::before{
     content:"";position:absolute;inset:0;z-index:0;
-    background:radial-gradient(400px 200px at 50% 0%, rgba(242,183,5,.16), transparent 70%);
+    background:url('/capa.jpg') center/cover no-repeat;
+    opacity:.16;
   }
   footer>*{position:relative;z-index:1}
   footer .f-logo{
@@ -555,7 +613,7 @@
 
 <!-- ================= TOPO ================= -->
 <header class="topo">
-  <div class="logo"><span class="logo-txt">BB</span></div>
+  <div class="logo"><img src="/logo.png" alt="Blaze Burger"></div>
   <div class="titulo">
     <h1 id="t-nome">Blaze Burger</h1>
     <p id="t-slogan">Na brasa, do jeito certo</p>
@@ -573,7 +631,6 @@
 <!-- ================= INFO DA LOJA ================= -->
 <div class="info-loja">
   <span class="status aberto" id="status-loja"><span class="pt"></span>Aberto agora</span>
-  <span id="i-horarios">Seg a Dom — 19h às 23h30</span>
   <span>🛵 <b>Entrega grátis</b></span>
 </div>
 
@@ -584,7 +641,7 @@
   <div class="linha-fogo"></div>
 </div>
 
-<div class="divisor"></div>
+<div class="divisor"><span class="brasa"></span></div>
 
 <div class="wrap">
   <!-- ============ CARDÁPIO ============ -->
@@ -625,13 +682,12 @@
   </aside>
 </div>
 
-<div class="divisor"></div>
+<div class="divisor"><span class="brasa"></span></div>
 
 <!-- ================= RODAPÉ ================= -->
 <footer>
-  <div class="f-logo"><span class="logo-txt">BB</span></div>
+  <div class="f-logo"><img src="/logo.png" alt="Blaze Burger"></div>
   <h5>Blaze Burger</h5>
-  <p class="f-horario" id="f-horarios"></p>
   <div class="f-botoes">
     <a class="f-btn insta" id="f-insta" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.88.4.4.66.8.88 1.4.17.4.37 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2-.22.6-.48 1-.88 1.4-.4.4-.8.66-1.4.88-.4.17-1 .37-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42-.6-.22-1-.48-1.4-.88-.4-.4-.66-.8-.88-1.4-.17-.4-.37-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.22-.6.48-1 .88-1.4.4-.4.8-.66 1.4-.88.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.43-1.3.83-.4.4-.63.8-.83 1.3-.16.4-.35 1-.4 2.1C2.6 9.9 2.6 10.3 2.6 12s0 2.1.07 3.3c.05 1.1.24 1.7.4 2.1.2.5.43.9.83 1.3.4.4.8.63 1.3.83.4.16 1 .35 2.1.4 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.43 1.3-.83.4-.4.63-.8.83-1.3.16-.4.35-1 .4-2.1.07-1.2.07-1.6.07-3.3s0-2.1-.07-3.3c-.05-1.1-.24-1.7-.4-2.1-.2-.5-.43-.9-.83-1.3-.4-.4-.8-.63-1.3-.83-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm6.2-8.3a1.15 1.15 0 11-2.3 0 1.15 1.15 0 012.3 0z"/></svg>
@@ -886,8 +942,7 @@ async function carregarLoja(){
 
     $('t-nome').textContent = LOJA.nome;
     $('t-slogan').textContent = LOJA.slogan;
-    $('i-horarios').textContent = LOJA.horarios;
-    $('f-horarios').textContent = LOJA.horarios;
+    // o horário agora aparece só no selo de aberto/fechado
     document.title = LOJA.nome + ' — Peça agora';
 
     const zap = 'https://wa.me/' + LOJA.whatsapp;
@@ -905,8 +960,6 @@ async function carregarLoja(){
     try {
       document.getElementById('t-nome').textContent = LOJA.nome;
       document.getElementById('t-slogan').textContent = LOJA.slogan;
-      document.getElementById('i-horarios').textContent = LOJA.horarios;
-      document.getElementById('f-horarios').textContent = LOJA.horarios;
       document.getElementById('link-insta').href = LOJA.instagramUrl;
       document.getElementById('f-insta').href = LOJA.instagramUrl;
       var z = 'https://wa.me/' + LOJA.whatsapp;

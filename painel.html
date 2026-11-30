@@ -330,6 +330,23 @@
     .hor-dia .nm{grid-column:1}
     .hor-dia .hor-liga{grid-column:2;grid-row:1}
   }
+
+  /* ================= AVISO DE LOJA FECHADA ================= */
+  .faixa-fechada{
+    display:none;background:linear-gradient(90deg,var(--brasa),#8f2a16);
+    color:#fff;font-size:.8rem;font-weight:800;
+    padding:9px 14px;text-align:center;align-items:center;justify-content:center;gap:9px;
+    border-bottom:1px solid rgba(255,255,255,.18);
+  }
+  .faixa-fechada.on{display:flex}
+  .faixa-fechada b{color:#ffd9cf}
+  .aviso-loja{
+    display:none;align-items:center;gap:6px;
+    background:var(--brasa);color:#fff;font-size:.73rem;font-weight:900;
+    letter-spacing:.5px;padding:6px 12px;border-radius:999px;
+    box-shadow:0 0 0 3px rgba(194,56,31,.2);
+  }
+  .aviso-loja.on{display:flex}
 </style>
 </head>
 <body>
@@ -347,6 +364,8 @@
     <span class="pt"></span><span id="conexao-txt">conectando</span>
   </div>
 
+  <div class="aviso-loja" id="aviso-loja">🔒 LOJA FECHADA</div>
+
   <div class="topo-dir">
     <div class="sw" id="sw-auto" title="Aceita o pedido sozinho e já inicia o prazo">
       <span class="tr"></span><span>Aceite automático</span>
@@ -363,6 +382,11 @@
     <button class="bt vd" id="btn-pedido-teste">🧪 Pedido de teste</button>
   </div>
 </header>
+
+<div class="faixa-fechada" id="faixa-fechada">
+  <span>🔒</span>
+  <span>A loja está <b>FECHADA</b> agora — o site não está aceitando pedidos. <b id="faixa-horario"></b></span>
+</div>
 
 <div class="abas">
   <button class="aba on" data-aba="pedidos">📋 Pedidos <span class="n zero" id="aba-n">0</span></button>
@@ -1018,6 +1042,7 @@ function desenharHorario(){
   });
 
   atualizarAvisoHorario();
+  atualizarAvisoLoja();
 }
 
 /* A situação vem do SERVIDOR (fuso de Brasília), nunca do relógio do aparelho.
@@ -1037,11 +1062,29 @@ async function buscarSituacao(){
     var d = await r.json();
     situacaoServidor = d.situacao && d.situacao.aberto;
     horaServidor = (d.situacao && d.situacao.horaSP) || '';
+    horarioHoje = d.textoHoje || '';
     atualizarAvisoHorario();
   } catch(e){
     situacaoServidor = null;
     atualizarAvisoHorario();
   }
+}
+
+var horarioHoje = '';
+
+/* liga/desliga o aviso de loja fechada no painel */
+function atualizarAvisoLoja(){
+  var sit = situacaoLocal();
+  var fechado = (sit === false);
+
+  var selo = document.getElementById('aviso-loja');
+  if (selo) selo.classList.toggle('on', fechado);
+
+  var faixa = document.getElementById('faixa-fechada');
+  if (faixa) faixa.classList.toggle('on', fechado);
+
+  var hor = document.getElementById('faixa-horario');
+  if (hor) hor.textContent = (fechado && horarioHoje) ? '(' + horarioHoje + ')' : '';
 }
 
 function atualizarAvisoHorario(){

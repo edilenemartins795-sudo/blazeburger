@@ -813,25 +813,6 @@
 <div class="toast" id="toast"></div>
 
 <!-- ================= MODAL CONFIRMAÇÃO ================= -->
-<div class="fundo" id="fundo">
-  <div class="modal">
-    <div class="mod-top">
-      <h3>Confira seu pedido</h3>
-      <button class="mod-x" id="mod-fechar">×</button>
-    </div>
-    <div class="mod-corpo">
-      <div class="resumo" id="resumo"></div>
-      <p style="font-size:.78rem;color:var(--cinza);text-align:center">
-        Ao confirmar, seu pedido vai direto para a cozinha da Blaze Burger.
-      </p>
-    </div>
-    <div class="mod-acao">
-      <button class="btn btn-principal" id="btn-confirmar">🔥 Confirmar pedido</button>
-      <button class="btn btn-sec" id="btn-voltar">Voltar e editar</button>
-    </div>
-  </div>
-</div>
-
 <!-- ================= MODAL ACOMPANHAMENTO ================= -->
 <div class="fundo" id="fundo-acompanhar">
   <div class="modal">
@@ -1179,32 +1160,11 @@ function validar(){
 }
 
 /* --------------------------- ENVIAR --------------------------- */
-function abrirConfirmacao(){
-  const f = validar();
-  if (f.length){ toast('Falta preencher: ' + f.join(', '), true); return; }
-
-  const itens = carrinho.map(l =>
-    `<div class="l"><span>${l.qtd}× ${esc(l.nome)}</span><span>${R$(l.preco*l.qtd)}</span></div>`).join('');
-  const prazo = modoEntrega() === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega;
-
-  $('resumo').innerHTML = `
-    ${itens}
-    <div class="l"><span>Entrega</span><span style="color:var(--verde)">Grátis</span></div>
-    <div class="l"><span><b>Total</b></span><span style="color:var(--amarelo)"><b>${R$(total())}</b></span></div>
-    <div class="l" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--borda)">
-      <span>${esc($('f-nome').value.trim())}</span>
-      <span>${modoEntrega() === 'entrega' ? '🛵 Entrega' : '🏪 Retirada'}</span>
-    </div>
-    <div class="l" style="color:var(--cinza)"><span>Pagamento</span><span>${esc(pagamentoTexto())}</span></div>
-    <div class="l" style="color:var(--cinza)"><span>Prazo</span><span>${prazo} min após aceite</span></div>`;
-  $('fundo').classList.add('on');
-}
 
 async function confirmar(){
   if (!lojaAberta){ toast('A loja está fechada agora. Voltamos no horário!', true); return; }
-  const btn = $('btn-confirmar');
-  btn.disabled = true;
-  btn.textContent = 'Enviando...';
+  const btn = $('btn-enviar');
+  if (btn){ btn.disabled = true; btn.textContent = 'Enviando...'; }
   try {
     const r = await fetch('/api/pedido', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -1257,8 +1217,7 @@ async function confirmar(){
   } catch(e){
     toast('Não conseguimos enviar. Tente de novo.', true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = '🔥 Confirmar pedido';
+    if (btn){ btn.disabled = false; btn.textContent = '🔥 Enviar pedido'; }
   }
 }
 
@@ -1613,11 +1572,11 @@ $('pd-add').onclick = () => {
 
 
 /* --------------------------- EVENTOS --------------------------- */
-$('btn-enviar').onclick = abrirConfirmacao;
-$('btn-confirmar').onclick = confirmar;
-$('btn-voltar').onclick = () => $('fundo').classList.remove('on');
-$('mod-fechar').onclick = () => $('fundo').classList.remove('on');
-$('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').classList.remove('on'); };
+$('btn-enviar').onclick = confirmar;
+
+
+
+
 
 $('ac-fechar').onclick = () => $('fundo-acompanhar').classList.remove('on');
 $('fundo-acompanhar').onclick = e => { if (e.target === $('fundo-acompanhar')) $('fundo-acompanhar').classList.remove('on'); };
@@ -1690,6 +1649,10 @@ confirmar = async function(){
 /* ================= TELA DE FECHAMENTO ================= */
 function abrirFecho(){
   if (!carrinho.length){ toast('Seu carrinho está vazio', true); return; }
+  // fecha qualquer outra tela antes de abrir esta
+  ['fundo','prod-fundo','fundo-acompanhar'].forEach(function(t){
+    var el = document.getElementById(t); if (el) el.classList.remove('on');
+  });
   if (!lojaAberta){ toast('A loja está fechada agora. Voltamos no horário!', true); return; }
 
   // resumo dos itens escolhidos

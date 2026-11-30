@@ -867,7 +867,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;'
 
 let LOJA = {nome:'Blaze Burger', slogan:'Na brasa, do jeito certo',
   whatsapp:'5599991292858', whatsappVisivel:'(99) 99129-2858',
-  instagram:'blazeburrguer', instagramUrl:'https://instagram.com/blazeburrguer',
+  instagram:'blazeburrguer', instagramUrl:'https://www.instagram.com/blazeburrguer/',
   horarios:'Seg, Qua, Qui, Sex, Sáb e Dom — 19h às 23h30',
   abreAs:19, fechaAs:23.5, taxaEntrega:0, prazoEntrega:60, prazoRetirada:40};
 /* Cardapio embutido: se o servidor responder, ele sobrescreve com a versao mais recente. */
@@ -1167,13 +1167,23 @@ function pagamentoTexto(){
 
 function validar(){
   const f = [];
-  if (!carrinho.length) f.push('carrinho vazio');
-  if (!$('f-nome').value.trim()) f.push('nome');
-  if (!$('f-tel').value.trim()) f.push('WhatsApp');
+
+  if (!carrinho.length) f.push({nome:'itens no carrinho', campo:null});
+
+  if (!$('f-nome') || !$('f-nome').value.trim())
+    f.push({nome:'seu nome', campo:'f-nome'});
+
+  const tel = $('f-tel') ? $('f-tel').value.replace(/\D/g,'') : '';
+  if (tel.length < 10)
+    f.push({nome:'WhatsApp com DDD', campo:'f-tel'});
+
   if (modoEntrega() === 'entrega'){
-    if (!$('f-rua').value.trim()) f.push('rua');
-    if (!$('f-num').value.trim()) f.push('número');
-    if (!$('f-bairro').value.trim()) f.push('bairro');
+    if (!$('f-rua') || !$('f-rua').value.trim())
+      f.push({nome:'a rua', campo:'f-rua'});
+    if (!$('f-num') || !$('f-num').value.trim())
+      f.push({nome:'o número', campo:'f-num'});
+    if (!$('f-bairro') || !$('f-bairro').value.trim())
+      f.push({nome:'o bairro', campo:'f-bairro'});
   }
   return f;
 }
@@ -1182,6 +1192,20 @@ function validar(){
 
 async function confirmar(){
   if (!lojaAberta){ toast('A loja está fechada agora. Voltamos no horário!', true); return; }
+
+  // confere os campos obrigatorios antes de enviar
+  const faltando = validar();
+  if (faltando.length){
+    const campo = faltando[0].campo;
+    toast('Falta preencher: ' + faltando.map(f => f.nome).join(', '), true);
+    if (campo && $(campo)){
+      $(campo).focus();
+      try { $(campo).scrollIntoView({behavior:'smooth', block:'center'}); } catch(e){}
+      $(campo).style.borderColor = 'var(--brasa)';
+      setTimeout(() => { $(campo).style.borderColor = ''; }, 2600);
+    }
+    return;
+  }
   const btn = $('btn-enviar');
   if (btn){ btn.disabled = true; btn.textContent = 'Enviando...'; }
   try {

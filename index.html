@@ -1345,6 +1345,17 @@ function ligarFonte(){
     if (p && p.status) { renderAcompanhamento(p); }
   });
   fonte.addEventListener('status', () => atualizarAcompanhamento());
+  fonte.addEventListener('cardapio', ev => {
+    try {
+      const d = JSON.parse(ev.data);
+      if (Array.isArray(d.cardapio) && d.cardapio.length){
+        CARDAPIO = d.cardapio;
+        renderMenu();
+        renderCarrinho();
+        toast('📝 O cardápio foi atualizado');
+      }
+    } catch(e){}
+  });
   fonte.addEventListener('situacao', ev => {
     try {
       const d = JSON.parse(ev.data);
@@ -1672,6 +1683,25 @@ function toast(msg, erro){
 carregarLoja();
 buscarSituacao();
 setInterval(buscarSituacao, 60000);
+
+/* a cada 2 minutos, confere se o cardápio mudou no servidor */
+setInterval(async function(){
+  try {
+    const r = await fetch('/api/cardapio');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (Array.isArray(d.cardapio) && d.cardapio.length){
+      const antes = JSON.stringify(CARDAPIO);
+      const agora = JSON.stringify(d.cardapio);
+      if (antes !== agora){
+        CARDAPIO = d.cardapio;
+        renderMenu();
+        renderCarrinho();
+        console.log('cardápio atualizado do servidor');
+      }
+    }
+  } catch(e){}
+}, 120000);
 
 // se o cliente recarregar a página, tenta recuperar o último pedido
 const ultimo = localStorage.getItem('blaze_ultimo_pedido');

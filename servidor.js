@@ -125,6 +125,18 @@ let funcionamento = JSON.parse(JSON.stringify(CONFIG.funcionamento));
 // o cardápio pode ser editado pelo painel; começa com o do CONFIG
 let cardapio = JSON.parse(JSON.stringify(CONFIG.cardapio));
 
+// Se existir a variável CARDAPIO no Render (JSON), ela tem prioridade —
+// assim os valores não se perdem quando o serviço reinicia.
+try {
+  if (process.env.CARDAPIO){
+    const daEnv = JSON.parse(process.env.CARDAPIO);
+    if (Array.isArray(daEnv) && daEnv.length){
+      cardapio = daEnv;
+      console.log('[dados] cardápio lido da variável CARDAPIO (' + cardapio.length + ' itens)');
+    }
+  }
+} catch(e){ console.warn('[dados] CARDAPIO inválido, ignorando:', e.message); }
+
 // Se existir a variável HORARIO no Render (JSON), ela tem prioridade.
 // Assim o horário não se perde quando o serviço reinicia.
 try {
@@ -180,6 +192,16 @@ function avisarCliente(pedidoId, evento, dados){
   if (!conjunto) return;
   const p = `event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`;
   for (const r of conjunto){ try { r.write(p); } catch(e){ conjunto.delete(r); } }
+}
+
+/* avisa todos os clientes conectados que o cardápio mudou */
+function avisarClientesCardapio(){
+  const pacote = 'event: cardapio\ndata: ' + JSON.stringify({ cardapio }) + '\n\n';
+  let n = 0;
+  for (const [id, conjunto] of clientes){
+    for (const r of conjunto){ try { r.write(pacote); n++; } catch(e){ conjunto.delete(r); } }
+  }
+  console.log('  📢 cardápio enviado para ' + n + ' cliente(s) conectado(s)');
 }
 
 /* avisa todos os clientes conectados que a loja abriu/fechou */
@@ -605,7 +627,10 @@ const servidor = http.createServer(async (req, res) => {
     cardapio = limpo;
     salvar();
     console.log('  📝 Cardápio atualizado pelo painel: ' + cardapio.length + ' itens');
+    console.log('  (para fixar no Render, use a variável CARDAPIO com este JSON:)');
+    console.log(JSON.stringify(cardapio));
     avisarPainel('cardapio', { total: cardapio.length });
+    avisarClientesCardapio();          // <- o site atualiza sozinho
     return json(res, 200, { ok:true, total: cardapio.length });
   }
 

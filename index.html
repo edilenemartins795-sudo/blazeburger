@@ -1224,8 +1224,11 @@ async function confirmar(){
 
     pedidoAtual = d.id;
 
-    // 1) FECHA a tela de finalizar ANTES de tudo (é o que o cliente espera ver)
-    $('fundo').classList.remove('on');
+    // 1) FECHA TODAS as telas sobrepostas (finalizar, confira, produto)
+    ['fundo','fecho-fundo','prod-fundo'].forEach(function(t){
+      const el = $(t);
+      if (el) el.classList.remove('on');
+    });
     document.body.style.overflow = '';
 
     // 2) monta a mensagem do WhatsApp COM os dados ainda preenchidos

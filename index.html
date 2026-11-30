@@ -627,6 +627,24 @@
   .item-info,.linha-info{min-width:0}
   img{max-width:100%;height:auto}
   pre,code{white-space:pre-wrap;word-break:break-word}
+
+  /* ================= MEUS PEDIDOS (lista) ================= */
+  .meus-pedidos{display:none;margin-bottom:13px}
+  .meus-pedidos.on{display:block}
+  .meus-pedidos .rot{
+    font-size:.64rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.6px;
+    font-weight:800;margin-bottom:7px;
+  }
+  .mp-item{
+    display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;
+    background:#170f08;border:1.5px solid var(--borda);margin-bottom:5px;
+    font-size:.82rem;width:100%;text-align:left;color:var(--creme);
+  }
+  .mp-item.on{border-color:var(--amarelo);background:rgba(242,183,5,.08)}
+  .mp-item .num{font-weight:900;color:var(--amarelo);min-width:58px}
+  .mp-item .st{font-size:.7rem;color:var(--cinza);flex:1}
+  .mp-item .st.fim{color:var(--verde)}
+  .mp-item .st.ruim{color:#ff8b7d}
 </style>
 </head>
 <body>
@@ -1240,10 +1258,8 @@ async function confirmar(){
     const d = await r.json();
 
     pedidoAtual = d.id;
-    try {
-      localStorage.setItem('blaze_ultimo_pedido', String(d.id));
-      localStorage.setItem('blaze_ultimo_numero', String(d.numPedido || ''));
-    } catch(err){ console.warn('nao guardei o pedido:', err); }
+    pedidoNumero = d.numPedido || '';
+    guardarMeusPedidos(d.id, d.numPedido);
 
     // 1) FECHA TODAS as telas sobrepostas (finalizar, confira, produto)
     ['fundo','fecho-fundo','prod-fundo'].forEach(function(t){
@@ -1280,6 +1296,75 @@ async function confirmar(){
   } finally {
     if (btn){ btn.disabled = false; btn.textContent = '🔥 Enviar pedido'; }
   }
+}
+
+/* --------------------------- DESENHAR A LISTA DE PEDIDOS --------------------------- */
+const ROTULO_STATUS = {
+  novo:'Recebido', preparo:'Na chapa', saiu:'Saiu para entrega',
+  concluido:'Entregue', cancelado:'Cancelado'
+};
+
+function desenharMeusPedidos(){
+  const caixa = $('meus-pedidos');
+  if (!caixa) return;
+
+  const lista = (meusPedidos || []).filter(p => p && p.id);
+  if (lista.length < 2){ caixa.classList.remove('on'); caixa.innerHTML = ''; return; }
+
+  caixa.classList.add('on');
+  caixa.innerHTML = '<div class="rot">Seus pedidos (' + lista.length + ')</div>' +
+    lista.map(function(p){
+      const st = p.status || 'novo';
+      const ruim = st === 'cancelado';
+      const fim = st === 'concluido';
+      const num = (p.numPedido || ('#' + p.id));
+      return '<button class="mp-item' + (Number(p.id) === Number(pedidoAtual) ? ' on' : '') +
+             '" data-ped="' + p.id + '">' +
+             '<span class="num">' + num + '</span>' +
+             '<span class="st' + (ruim ? ' ruim' : fim ? ' fim' : '') + '">' +
+             (ROTULO_STATUS[st] || st) + '</span></button>';
+    }).join('');
+
+  document.querySelectorAll('[data-ped]').forEach(function(b){
+    b.onclick = function(){ trocarPedido(Number(b.dataset.ped)); };
+  });
+}
+
+function trocarPedido(id){
+  const p = (meusPedidos || []).find(x => Number(x.id) === Number(id));
+  if (!p) return;
+  pedidoAtual = p.id;
+  pedidoNumero = p.numPedido || '';
+  renderAcompanhamento(p);
+  ligarFonte();
+  desenharMeusPedidos();
+}
+
+/* --------------------------- MEUS PEDIDOS (lista) --------------------------- */
+const CHAVE_PEDIDOS = 'blaze_meus_pedidos';
+
+function lerMeusPedidos(){
+  try {
+    const bruto = localStorage.getItem(CHAVE_PEDIDOS);
+    if (bruto){ const l = JSON.parse(bruto); if (Array.isArray(l)) return l; }
+    // migra o formato antigo (um pedido só)
+    const antigo = localStorage.getItem('blaze_ultimo_pedido');
+    if (antigo){
+      const n = localStorage.getItem('blaze_ultimo_numero') || '';
+      return [{ id: Number(antigo), numero: n }];
+    }
+  } catch(e){}
+  return [];
+}
+
+function gravarMeusPedidos(lista){
+  try { localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista)); } catch(e){}
+}
+
+function guardarMeusPedidos(id, numero){
+  const lista = lerMeusPedidos().filter(p => Number(p.id) !== Number(id));
+  lista.unshift({ id: Number(id), numero: numero || '' });
+  gravarMeusPedidos(lista.slice(0, 8));   // guarda os 8 mais recentes
 }
 
 /* --------------------------- MENSAGEM DO WHATSAPP --------------------------- */
@@ -1716,30 +1801,39 @@ setInterval(async function(){
 }, 120000);
 
 /* ---- retoma o último pedido ao abrir ou atualizar a página ---- */
+let meusPedidos = [];      // lista carregada do servidor
+
 async function retomarPedido(){
-  let id = null;
-  try { id = localStorage.getItem('blaze_ultimo_pedido'); } catch(e){}
-  if (!id) { marcarMeuPedido(); return; }
+  const guardados = lerMeusPedidos();
 
-  pedidoAtual = Number(id);
-  try { pedidoNumero = localStorage.getItem('blaze_ultimo_numero') || ''; } catch(e){}
+  if (!guardados.length){ marcarMeuPedido(); return; }
 
-  try {
-    const r = await fetch('/api/acompanhar/' + pedidoAtual);
-    if (!r.ok){
-      try {
-        localStorage.removeItem('blaze_ultimo_pedido');
-        localStorage.removeItem('blaze_ultimo_numero');
-      } catch(e){}
-      pedidoAtual = null;
-      marcarMeuPedido();
-      return;
-    }
-    const p = await r.json();
-    pedidoNumero = p.numPedido || pedidoNumero;
-    marcarMeuPedido();
-    renderAcompanhamento(p);
-  } catch(e){ marcarMeuPedido(); }
+  // busca todos no servidor e mantém só os que ainda existem
+  const vivos = [];
+  for (const g of guardados){
+    try {
+      const r = await fetch('/api/acompanhar/' + g.id);
+      if (r.ok){
+        const p = await r.json();
+        vivos.push(p);
+      }
+    } catch(e){ vivos.push({ id: g.id, numPedido: g.numero, _offline:true }); }
+  }
+
+  meusPedidos = vivos;
+
+  // limpa do navegador os que não existem mais
+  gravarMeusPedidos(vivos.filter(p => !p._offline).map(p => ({ id: p.id, numero: p.numPedido })));
+
+  if (!vivos.length){ marcarMeuPedido(); return; }
+
+  // o pedido em foco: o primeiro que ainda não foi concluído, senão o mais recente
+  const emAndamento = vivos.find(p => p.status && !['concluido','cancelado'].includes(p.status));
+  pedidoAtual = (emAndamento || vivos[0]).id;
+  pedidoNumero = (emAndamento || vivos[0]).numPedido || '';
+
+  marcarMeuPedido();
+  renderAcompanhamento(emAndamento || vivos[0]);
 }
 
 retomarPedido();

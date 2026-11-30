@@ -102,11 +102,37 @@ const CONFIG = {
 /* =========================================================================
  *  ARMAZENAMENTO
  * ========================================================================= */
-const ARQ = path.join(RAIZ, 'pedidos.json');
+// O Render apaga o disco do container a cada reinicio.
+// Se existir um disco persistente montado em /var/data, usamos ele.
+const PASTA_DADOS = (() => {
+  const candidatos = [
+    process.env.DATA_DIR,          // definido por nos, se quiser
+    '/var/data',                   // disco persistente do Render
+    RAIZ                           // ultimo recurso: a propria pasta
+  ].filter(Boolean);
+  for (const p of candidatos){
+    try { if (fs.existsSync(p) && fs.statSync(p).isDirectory()) return p; } catch(e){}
+  }
+  return RAIZ;
+})();
+const ARQ = path.join(PASTA_DADOS, 'pedidos.json');
+console.log('[dados] guardando em: ' + ARQ);
 let pedidos = [];
 let proximoNumero = 1001;
 let aceiteAutomatico = CONFIG.aceiteAutomatico;
 let funcionamento = JSON.parse(JSON.stringify(CONFIG.funcionamento));
+
+// Se existir a variável HORARIO no Render (JSON), ela tem prioridade.
+// Assim o horário não se perde quando o serviço reinicia.
+try {
+  if (process.env.HORARIO){
+    const daEnv = JSON.parse(process.env.HORARIO);
+    if (daEnv && typeof daEnv === 'object'){
+      funcionamento = daEnv;
+      console.log('[dados] horário lido da variável HORARIO');
+    }
+  }
+} catch(e){ console.warn('[dados] HORARIO inválida, ignorando:', e.message); }
 
 function carregar(){
   try {
@@ -125,8 +151,12 @@ let gravando = null;
 function salvar(){
   clearTimeout(gravando);
   gravando = setTimeout(() => {
-    try { fs.writeFileSync(ARQ, JSON.stringify({pedidos, proximoNumero, aceiteAutomatico, funcionamento}, null, 2)); }
-    catch(e){ console.warn('[dados] erro ao gravar:', e.message); }
+    try {
+      fs.writeFileSync(ARQ, JSON.stringify({pedidos, proximoNumero, aceiteAutomatico, funcionamento}, null, 2));
+    } catch(e){
+      console.warn('[dados] erro ao gravar:', e.message);
+      console.warn('[dados] pasta usada: ' + PASTA_DADOS);
+    }
   }, 250);
 }
 
@@ -572,6 +602,9 @@ const servidor = http.createServer(async (req, res) => {
     }
     funcionamento = novo;
     salvar();
+    // imprime no log: útil para fixar o horário na variável HORARIO do Render
+    console.log('  ⏰ Horário salvo. Para fixar no Render, use a variável HORARIO com este valor:');
+    console.log(JSON.stringify(novo));
     avisarPainel('funcionamento', { funcionamento, situacao: situacaoAgora() });
     avisarClientesSituacao();
     return json(res, 200, { ok:true, funcionamento, situacao: situacaoAgora() });

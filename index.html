@@ -18,7 +18,7 @@
     --verde:#25a55a;
     --raio:14px;
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;max-width:100%}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%;width:100%;overflow-x:hidden}
   body{width:100%;min-width:0}
   body{
@@ -193,10 +193,10 @@
   .btn:active,.btn-add:active,.cat:active,.f-btn:active{transform:scale(.97)}
 
   /* ================= LAYOUT (base = celular) ================= */
-  .wrap{max-width:1080px;margin:0 auto;padding:8px 12px 30px;display:grid;grid-template-columns:1fr;gap:18px}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:8px 12px 30px;display:grid;grid-template-columns:1fr;gap:18px;box-sizing:border-box}
 
   /* preenchimento do vazio entre os cards: brilho por tras do cardapio */
-  main{position:relative}
+  main{position:relative;width:100%;min-width:0;box-sizing:border-box}
   main::before{
     content:"";position:absolute;inset:-10px -14px;z-index:-1;pointer-events:none;
     background:
@@ -600,6 +600,15 @@
     body.tem-carrinho{padding-bottom:0}
     .grupo scroll-margin-top:86px;
   }
+
+  /* nada pode ultrapassar a largura da tela */
+  .item,.grupo,.grupo h3,.cats,.cat,.info-loja,header.topo,.banner,.divisor,
+  footer,.painel,.fecho-caixa,.prod-caixa,.modal{
+    max-width:100%;box-sizing:border-box;
+  }
+  .item-info,.linha-info{min-width:0}
+  img{max-width:100%;height:auto}
+  pre,code{white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>

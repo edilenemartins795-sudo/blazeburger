@@ -909,6 +909,7 @@ function cardHTML(p){
     '</div>' +
     '<div class="c-acoes">' +
       '<button class="cb azul" data-detalhe="' + p.id + '" style="padding:7px;font-size:.71rem">🔍 Detalhes e chat' + (naoLidas ? ' (' + naoLidas + ')' : '') + '</button>' +
+      (tel ? '<button class="cb verde" data-avisar="' + p.id + '" style="padding:7px;font-size:.71rem">📲 Avisar cliente</button>' : '') +
       acoes +
     '</div></article>';
 }
@@ -933,6 +934,7 @@ function render(){
   document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = () => apagar(Number(b.dataset.apagar)));
   document.querySelectorAll('[data-detalhe]').forEach(b => b.onclick = () => abrirDetalhe(Number(b.dataset.detalhe)));
   document.querySelectorAll('[data-cancelar]').forEach(b => b.onclick = () => abrirCancelamento(Number(b.dataset.cancelar)));
+  document.querySelectorAll('[data-avisar]').forEach(b => b.onclick = () => avisarCliente(Number(b.dataset.avisar)));
 }
 
 /* --------------------------- DETALHE + CHAT --------------------------- */
@@ -1156,6 +1158,67 @@ $('btn-pedido-teste').onclick = async () => {
   try { await api('/api/pedido', m); toast('Pedido de teste enviado 🧪'); }
   catch(e){ toast('Não consegui criar o pedido de teste', true); }
 };
+
+/* --------------------------- AVISAR O CLIENTE --------------------------- */
+/* Monta uma mensagem pronta para cada etapa do pedido e abre o WhatsApp
+   do cliente (o número que ele digitou no site). */
+function mensagemEtapa(p){
+  const loja = 'Blaze Burger';
+  const num = p.numPedido || '';
+  const nome = (p.cliente && p.cliente.nome) ? p.cliente.nome.split(' ')[0] : '';
+
+  const cab = 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é a ' + loja + '.\n'
+            + 'Sobre o seu pedido *' + num + '*:\n\n';
+
+  switch (p.status){
+    case 'novo':
+      return cab + '✅ Recebemos o seu pedido! Já vamos confirmar e começar o preparo.\n'
+                  + 'Assim que aceitarmos, o prazo de ' + (p.modo === 'retirada' ? '40' : '60')
+                  + ' minutos começa a contar.';
+
+    case 'preparo':
+      return cab + '👨‍🍳 Seu pedido foi *aceito* e já está na chapa!\n'
+                  + 'Prazo estimado: *' + (p.prazoMinutos || (p.modo === 'retirada' ? 40 : 60))
+                  + ' minutos*.\nAvisamos assim que sair.';
+
+    case 'saiu':
+      return cab + '🛵 Seu pedido *saiu para entrega*!\n'
+                  + 'O entregador está a caminho do endereço:\n'
+                  + (p.endereco || '') + '\n\n'
+                  + 'Total: *' + R$(p.total) + '* — pagamento em ' + (p.pagamento || '') + '.';
+
+    case 'concluido':
+      return cab + (p.modo === 'retirada'
+        ? '🏪 Seu pedido está *pronto para retirada*! Pode vir buscar. 😊'
+        : '✅ Pedido *entregue*! Esperamos que goste. Bom apetite! 🔥');
+
+    case 'cancelado':
+      return 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é a ' + loja + '.\n\n'
+           + 'Infelizmente precisamos *cancelar* o seu pedido ' + num + '.'
+           + (p.motivoCancelamento ? '\n\nMotivo: ' + p.motivoCancelamento : '')
+           + '\n\nPedimos desculpas pelo transtorno.';
+
+    default:
+      return cab + 'Seu pedido está em andamento.';
+  }
+}
+
+function avisarCliente(id){
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+
+  const tel = String((p.cliente && p.cliente.tel) || '').replace(/\D/g, '');
+  if (!tel || tel.length < 10){
+    toast('Este pedido não tem telefone válido', true);
+    return;
+  }
+
+  const texto = mensagemEtapa(p);
+  const link = 'https://wa.me/55' + tel + '?text=' + encodeURIComponent(texto);
+  window.open(link, '_blank');
+}
+
+document.querySelectorAll && null;
 
 /* --------------------------- CANCELAR PEDIDO --------------------------- */
 const MOTIVOS = [

@@ -99,6 +99,29 @@
     border:1.5px solid var(--borda);background:var(--carvao2);
     box-shadow:0 3px 10px rgba(0,0,0,.4);
   }
+  /* aviso do status, ao lado da estrela */
+  .aviso-pedido{
+    display:none;align-items:center;gap:6px;max-width:150px;
+    background:rgba(242,183,5,.14);border:1.5px solid var(--amarelo);
+    border-radius:999px;padding:7px 12px;
+    font-size:.72rem;font-weight:800;color:var(--amarelo);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:.2s;
+  }
+  .aviso-pedido.on{display:flex}
+  .aviso-pedido.preparo{border-color:var(--amarelo);color:var(--amarelo);background:rgba(242,183,5,.14)}
+  .aviso-pedido.saiu{border-color:var(--roxo,#8b5cf6);color:#b49bfa;background:rgba(139,92,246,.16)}
+  .aviso-pedido.concluido{border-color:var(--verde);color:#57d98e;background:rgba(37,165,90,.16)}
+  .aviso-pedido.cancelado{border-color:var(--brasa);color:#ff8b7d;background:rgba(194,56,31,.16)}
+  .aviso-pedido .ap-icone{font-size:.85rem;line-height:1}
+  .aviso-pedido .ap-txt{overflow:hidden;text-overflow:ellipsis}
+  .aviso-pedido.pulsa{animation:pulsaAviso 1.6s ease-in-out 3}
+  @keyframes pulsaAviso{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @media(max-width:600px){
+    .aviso-pedido{max-width:120px;font-size:.68rem;padding:6px 10px}
+    .titulo h1{font-size:.92rem}
+  }
+
   .social.meu-pedido{
     background:var(--amarelo);border-color:var(--amarelo);position:relative;
   }
@@ -186,6 +209,10 @@
     background:linear-gradient(90deg, rgba(242,183,5,.16), transparent);
     padding:3px 10px 3px 8px;border-radius:0 8px 8px 0;
     border-left:3px solid var(--amarelo);
+  }
+  .preco-antigo{
+    color:#e04232;text-decoration:line-through;text-decoration-thickness:2px;
+    font-size:.8em;font-weight:700;margin-right:6px;opacity:.95;
   }
 
   /* cabecalho da categoria mais marcado */
@@ -659,6 +686,11 @@
     <h1 id="t-nome">Blaze Burger</h1>
     <p id="t-slogan">Na brasa, do jeito certo</p>
   </div>
+  <button class="aviso-pedido" id="aviso-pedido-topo">
+    <span class="ap-icone" id="ap-icone">📥</span>
+    <span class="ap-txt" id="ap-txt">Pedido recebido</span>
+  </button>
+
   <button class="social meu-pedido" id="btn-meu-pedido" title="Ver o status do meu pedido">
     <svg viewBox="0 0 24 24"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L3.2 7.7l5.4-.8z"/></svg>
   </button>
@@ -1051,7 +1083,11 @@ function renderMenu(){
         <div class="item-info">
           <h4>${esc(i.nome)}${i.tag?`<span class="tag">${esc(i.tag)}</span>`:''}</h4>
           <p>${esc(i.desc)}</p>
-          <div class="preco">${R$(i.preco)}</div>
+          <div class="preco">
+            ${i.precoAntigo && Number(i.precoAntigo) > Number(i.preco)
+              ? `<span class="preco-antigo">${R$(i.precoAntigo)}</span> ${R$(i.preco)}`
+              : R$(i.preco)}
+          </div>
         </div>
         <button class="btn-add" data-add="${esc(i.nome)}" title="Adicionar">+</button>
       </div>`).join('');
@@ -1340,6 +1376,21 @@ function trocarPedido(id){
   desenharMeusPedidos();
 }
 
+/* atualiza a lista quando o servidor avisa de mudanca de status */
+function atualizarListaSeAberta(){
+  const caixa = $('meus-pedidos');
+  if (caixa && caixa.classList.contains('on')){
+    // relê os status atuais dos pedidos guardados
+    (meusPedidos || []).forEach(function(p, i){
+      fetch('/api/acompanhar/' + p.id).then(function(r){
+        return r.ok ? r.json() : null;
+      }).then(function(novo){
+        if (novo){ meusPedidos[i] = novo; desenharMeusPedidos(); }
+      }).catch(function(){});
+    });
+  }
+}
+
 /* --------------------------- MEUS PEDIDOS (lista) --------------------------- */
 const CHAVE_PEDIDOS = 'blaze_meus_pedidos';
 
@@ -1434,14 +1485,54 @@ const ETAPAS_RETIRADA = [
   {id:'concluido', icone:'🏪', titulo:'Pronto para retirada',   desc:'Pode vir buscar!'}
 ];
 
+/* texto curto de cada etapa, para a faixa do topo */
+const AVISO_STATUS = {
+  novo:      { icone:'📥', txt:'Recebido' },
+  preparo:   { icone:'👨‍🍳', txt:'Na chapa' },
+  saiu:      { icone:'🛵', txt:'Saiu p/ entrega' },
+  concluido: { icone:'✅', txt:'Entregue' },
+  cancelado: { icone:'🚫', txt:'Cancelado' }
+};
+
+function atualizarAvisoPedido(p){
+  const el = $('aviso-pedido-topo');
+  if (!el) return;
+
+  if (!p){ el.classList.remove('on'); return; }
+
+  const st = p.status || 'novo';
+  const cfg = AVISO_STATUS[st] || { icone:'📦', txt:st };
+
+  el.classList.add('on');
+  el.className = 'aviso-pedido on ' + st;
+  if ($('ap-icone')) $('ap-icone').textContent = cfg.icone;
+  if ($('ap-txt'))   $('ap-txt').textContent = cfg.txt;
+  el.title = 'Pedido ' + (p.numPedido || '') + ' — ' + cfg.txt;
+
+  el.classList.remove('pulsa');
+  void el.offsetWidth;
+  el.classList.add('pulsa');
+}
+
 function marcarMeuPedido(){
   const b = $('btn-meu-pedido');
-  if (b) b.classList.toggle('tem', !!pedidoAtual);
+  if (b){
+    b.classList.toggle('tem', !!pedidoAtual);
+    b.title = pedidoAtual
+      ? 'Ver o pedido ' + (pedidoNumero || '')
+      : 'Ver o status do meu pedido';
+  }
+
+  // a faixa ao lado mostra o pedido em foco
+  const lista = (typeof meusPedidos !== 'undefined' && meusPedidos) ? meusPedidos : [];
+  const p = lista.find(x => Number(x.id) === Number(pedidoAtual));
+  atualizarAvisoPedido(p || (pedidoAtual ? { numPedido: pedidoNumero, status:'novo' } : null));
 }
 
 function abrirAcompanhamento(){
   $('fundo-acompanhar').classList.add('on');
   marcarMeuPedido();
+  desenharMeusPedidos();
   ligarFonte();
   atualizarAcompanhamento();
 }
@@ -1454,7 +1545,11 @@ function ligarFonte(){
     const p = JSON.parse(ev.data);
     if (p && p.status) { renderAcompanhamento(p); }
   });
-  fonte.addEventListener('status', () => atualizarAcompanhamento());
+  fonte.addEventListener('status', () => {
+    atualizarAcompanhamento();
+    const i = (meusPedidos || []).findIndex(x => Number(x.id) === Number(pedidoAtual));
+    if (i >= 0 && meusPedidos[i]) atualizarAvisoPedido(meusPedidos[i]);
+  });
   fonte.addEventListener('cardapio', ev => {
     try {
       const d = JSON.parse(ev.data);
@@ -1593,7 +1688,6 @@ function abrirProduto(prod){
 
   $('pd-nome').textContent = prod.nome;
   $('pd-desc').textContent = prod.desc || '';
-  $('pd-preco').textContent = R$(prod.preco);
   desenharProduto();
   $('prod-fundo').classList.add('on');
 }
@@ -1655,8 +1749,10 @@ function desenharProduto(){
 
   $('pd-qtd').textContent = qtd;
 
-  // preço no cabeçalho, sempre atualizado
-  $('pd-preco').textContent = R$((prod.preco || 0) * 1);
+  // preço no cabeçalho: antigo riscado + novo
+  $('pd-preco').innerHTML = (prod.precoAntigo && Number(prod.precoAntigo) > Number(prod.preco))
+    ? '<span class="preco-antigo">' + R$(prod.precoAntigo) + '</span> ' + R$(prod.preco)
+    : R$(prod.preco);
 
   // botão: se falta escolher algo obrigatório, diz o que falta
   const faltando = (prod.grupos || []).filter(g =>
@@ -1741,6 +1837,13 @@ $('btn-enviar').onclick = confirmar;
 
 
 
+
+$('aviso-pedido-topo').onclick = function(){
+  if (!pedidoAtual && !(meusPedidos || []).length){
+    toast('Você ainda não fez um pedido', true); return;
+  }
+  abrirAcompanhamento();
+};
 
 $('btn-meu-pedido').onclick = function(){
   if (!pedidoAtual){ toast('Você ainda não fez um pedido', true); return; }

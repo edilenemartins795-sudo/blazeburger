@@ -1,0 +1,13 @@
+{
+  "name": "burguer-pedidos",
+  "version": "1.0.0",
+  "description": "Sistema de pedidos online: cardapio para o cliente e gestor de pedidos para o estabelecimento",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

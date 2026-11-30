@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaze Burger — Gestor de Pedidos</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root{
+    --fogo:#e8562a;
+    --brasa:#c2381f;
+    --amarelo:#f2b705;
+    --marrom:#3b2412;
+    --preto:#140d07;
+    --carvao:#1e150d;
+    --carvao2:#2a1d12;
+    --borda:#3a2a1b;
+    --borda2:#4d3823;
+    --creme:#fdf6e8;
+    --cinza:#a89880;
+    --cinza2:#6f655c;
+    --verde:#25a55a;
+    --azul:#3b82f6;
+    --roxo:#8b5cf6;
+    --raio:13px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--preto);color:var(--creme);line-height:1.45;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:var(--azul);text-decoration:none;font-weight:700}
+
+  /* ============ TOPO ============ */
+  header{
+    background:var(--carvao);border-bottom:2px solid var(--amarelo);
+    padding:9px 14px;display:flex;align-items:center;gap:13px;flex:0 0 auto;flex-wrap:wrap;
+  }
+  .marca{display:flex;align-items:center;gap:10px}
+  .marca .ico{width:40px;height:40px;border-radius:10px;overflow:hidden;border:2px solid var(--amarelo);flex:0 0 auto}
+  .marca .ico img{width:100%;height:100%;object-fit:cover}
+  .marca h1{font-size:.9rem;line-height:1.15;font-weight:800}
+  .marca small{font-size:.66rem;color:var(--cinza);font-weight:500}
+
+  .conexao{
+    display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;
+    padding:5px 11px;border-radius:999px;background:rgba(194,56,31,.14);color:#ff8b7d;
+    border:1px solid rgba(194,56,31,.35);text-transform:uppercase;letter-spacing:.5px;
+  }
+  .conexao.on{background:rgba(37,165,90,.14);color:#4ade80;border-color:rgba(37,165,90,.35)}
+  .conexao .pt{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .conexao.on .pt{animation:pulsa 2s infinite}
+  @keyframes pulsa{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .topo-dir{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+  .sw{
+    display:flex;align-items:center;gap:8px;background:var(--carvao2);border:1.5px solid var(--borda);
+    border-radius:999px;padding:5px 11px 5px 6px;font-size:.71rem;font-weight:800;
+    cursor:pointer;user-select:none;transition:.15s;white-space:nowrap;
+  }
+  .sw .tr{width:33px;height:18px;border-radius:999px;background:#3d3328;position:relative;transition:.2s;flex:0 0 auto}
+  .sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--cinza2);transition:.2s}
+  .sw.on{border-color:var(--amarelo);color:var(--amarelo);background:rgba(242,183,5,.09)}
+  .sw.on .tr{background:rgba(242,183,5,.3)}
+  .sw.on .tr::after{left:16px;background:var(--amarelo)}
+
+  .bt{
+    background:var(--carvao2);border:1.5px solid var(--borda);border-radius:9px;
+    padding:7px 11px;font-size:.72rem;font-weight:800;transition:.15s;white-space:nowrap;
+  }
+  .bt:hover{border-color:var(--borda2)}
+  .bt.vd{border-color:rgba(37,165,90,.4);color:#4ade80;background:rgba(37,165,90,.08)}
+  .bt.vd:hover{background:rgba(37,165,90,.2)}
+
+  /* ============ ABAS ============ */
+  .abas{display:flex;gap:2px;padding:0 14px;background:var(--carvao);border-bottom:1px solid var(--borda);flex:0 0 auto;overflow-x:auto}
+  .abas::-webkit-scrollbar{display:none}
+  .aba{
+    padding:10px 15px;font-size:.77rem;font-weight:800;color:var(--cinza);
+    border-bottom:2.5px solid transparent;transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .aba:hover{color:var(--creme)}
+  .aba.on{color:var(--amarelo);border-bottom-color:var(--amarelo)}
+  .aba .n{
+    background:var(--brasa);color:#fff;font-size:.63rem;font-weight:800;
+    min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 5px;
+  }
+  .aba .n.zero{display:none}
+
+  /* ============ MÉTRICAS ============ */
+  .metricas{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:9px;
+    padding:11px 14px;background:var(--carvao);border-bottom:1px solid var(--borda);flex:0 0 auto;
+  }
+  .met{background:var(--carvao2);border:1.5px solid var(--borda);border-radius:var(--raio);padding:9px 12px}
+  .met span{font-size:.61rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  .met b{display:block;font-size:1.4rem;margin-top:1px;line-height:1.1;font-weight:800}
+  .met.n b{color:#ff8b7d}
+  .met.p b{color:var(--amarelo)}
+  .met.e b{color:var(--roxo)}
+  .met.c b{color:#4ade80}
+  .met.f b{color:var(--amarelo);font-size:1.1rem}
+
+  /* ============ KANBAN ============ */
+  .kanban{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:12px 14px;overflow:hidden;min-height:0}
+  .col{display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.015);border-radius:13px;border:1.5px solid transparent}
+  .col.destaque{border-color:rgba(194,56,31,.3)}
+  .col-cab{display:flex;align-items:center;gap:8px;padding:9px 11px;flex:0 0 auto}
+  .col-cab .bol{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .col-cab h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+  .col-cab .qtd{margin-left:auto;font-size:.68rem;font-weight:800;background:var(--carvao2);color:var(--cinza);padding:2px 9px;border-radius:999px}
+  .col-lista{flex:1;overflow-y:auto;padding:0 9px 11px;display:flex;flex-direction:column;gap:9px;min-height:0}
+  .col-lista::-webkit-scrollbar{width:7px}
+  .col-lista::-webkit-scrollbar-thumb{background:var(--carvao2);border-radius:9px}
+  .col-vazia{border:1.5px dashed var(--borda);border-radius:var(--raio);padding:20px 11px;text-align:center;color:var(--cinza2);font-size:.73rem}
+
+  /* ============ CARD ============ */
+  .card{background:var(--carvao);border:1.5px solid var(--borda);border-radius:var(--raio);overflow:hidden;animation:entra .3s ease-out;flex:0 0 auto}
+  @keyframes entra{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+  .card.novo{border-color:rgba(194,56,31,.55);box-shadow:0 0 0 1px rgba(194,56,31,.2),0 6px 22px rgba(194,56,31,.16)}
+
+  .c-top{padding:8px 11px;display:flex;align-items:center;gap:8px;background:var(--carvao2);border-bottom:1px solid var(--borda);flex-wrap:wrap}
+  .c-num{font-size:.82rem;font-weight:800}
+  .c-hora{font-size:.66rem;color:var(--cinza2)}
+  .c-tag{
+    margin-left:auto;font-size:.59rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+    padding:3px 8px;border-radius:5px;
+  }
+  .c-tag.entrega{background:rgba(59,130,246,.16);color:#7cb1fb}
+  .c-tag.retirada{background:rgba(139,92,246,.16);color:#b49bfa}
+
+  .c-corpo{padding:10px 11px}
+  .c-linha{display:flex;gap:7px;font-size:.77rem;margin-bottom:3px}
+  .c-linha .lb{color:var(--cinza2);flex:0 0 auto;min-width:50px;font-size:.68rem;text-transform:uppercase;letter-spacing:.3px;font-weight:800;padding-top:1px}
+  .c-linha .vl{flex:1;min-width:0;word-break:break-word}
+  .c-linha .vl.nome{font-weight:800;font-size:.85rem}
+
+  .c-itens{border-top:1px dashed var(--borda);margin-top:8px;padding-top:8px}
+  .c-it{display:flex;gap:7px;font-size:.76rem;padding:1.5px 0}
+  .c-it .q{color:var(--amarelo);font-weight:800;min-width:22px}
+  .c-it .n{flex:1;min-width:0}
+  .c-it .v{color:var(--cinza);white-space:nowrap}
+  .c-comp{display:block;font-size:.71rem;color:var(--amarelo);line-height:1.35;margin-top:1px}
+
+  .c-total{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--borda);font-weight:800;font-size:.98rem}
+  .c-total span:last-child{color:var(--amarelo)}
+  .c-pag{margin-top:7px;background:var(--carvao2);border-radius:8px;padding:6px 10px;font-size:.74rem;display:flex;align-items:center;gap:7px}
+  .c-pag b{color:var(--amarelo);font-weight:800}
+  .c-obs{margin-top:7px;background:rgba(242,183,5,.07);border-left:3px solid var(--amarelo);border-radius:0 7px 7px 0;padding:6px 10px;font-size:.73rem}
+  .c-obs b{display:block;color:var(--amarelo);font-size:.58rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:1px}
+
+  /* --- cronômetro do pedido --- */
+  .c-crono{
+    margin-top:8px;background:#170f08;border-radius:9px;padding:8px 10px;display:flex;align-items:center;gap:9px;
+    border:1.5px solid var(--borda);
+  }
+  .c-crono .rel{font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--verde)}
+  .c-crono .txt{font-size:.65rem;color:var(--cinza);line-height:1.3}
+  .c-crono.alerta{border-color:rgba(242,183,5,.5)}
+  .c-crono.alerta .rel{color:var(--amarelo)}
+  .c-crono.estourado{border-color:rgba(232,86,42,.6);background:rgba(232,86,42,.08)}
+  .c-crono.estourado .rel{color:#ff6b52}
+  .c-crono.aguardando .rel{color:var(--cinza2);font-size:.85rem}
+
+  .c-acoes{padding:8px 11px;background:var(--carvao2);border-top:1px solid var(--borda);display:grid;gap:6px}
+  .c-linha-btn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .c-linha-btn.um{grid-template-columns:1fr}
+  .cb{
+    padding:9px;border-radius:8px;font-size:.73rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s;border:1.5px solid transparent;
+  }
+  .cb.fogo{background:var(--fogo);color:#fff}
+  .cb.fogo:hover{background:#ff6835}
+  .cb.principal{background:var(--amarelo);color:var(--marrom)}
+  .cb.principal:hover{background:#ffc93c}
+  .cb.roxo{background:rgba(139,92,246,.15);color:#b49bfa;border-color:rgba(139,92,246,.35)}
+  .cb.roxo:hover{background:rgba(139,92,246,.3)}
+  .cb.azul{background:rgba(59,130,246,.15);color:#7cb1fb;border-color:rgba(59,130,246,.35)}
+  .cb.azul:hover{background:rgba(59,130,246,.3)}
+  .cb.verde{background:rgba(37,165,90,.15);color:#4ade80;border-color:rgba(37,165,90,.35)}
+  .cb.verde:hover{background:rgba(37,165,90,.3)}
+  .cb.cinza{background:transparent;color:var(--cinza2);border-color:var(--borda);font-size:.68rem;padding:7px}
+  .cb.cinza:hover{color:#ff8b7d;border-color:rgba(194,56,31,.4)}
+
+  .selo-chat{
+    display:inline-flex;align-items:center;gap:5px;background:var(--azul);color:#fff;
+    font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:999px;
+  }
+
+  /* ============ HISTÓRICO ============ */
+  .painel-hist{flex:1;overflow-y:auto;padding:14px}
+  .filtros{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;align-items:center}
+  .filtro{background:var(--carvao2);border:1.5px solid var(--borda);color:var(--cinza);padding:7px 14px;border-radius:999px;font-size:.74rem;font-weight:800;transition:.15s}
+  .filtro.on{background:var(--amarelo);color:var(--marrom);border-color:var(--amarelo)}
+  table{width:100%;border-collapse:collapse;font-size:.77rem}
+  th{text-align:left;padding:9px 11px;background:var(--carvao2);color:var(--cinza);font-size:.63rem;text-transform:uppercase;letter-spacing:.5px;font-weight:800;border-bottom:1px solid var(--borda);position:sticky;top:0}
+  td{padding:9px 11px;border-bottom:1px solid var(--borda)}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .pill{display:inline-block;font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;padding:3px 9px;border-radius:999px}
+  .pill.novo{background:rgba(194,56,31,.18);color:#ff8b7d}
+  .pill.preparo{background:rgba(242,183,5,.16);color:var(--amarelo)}
+  .pill.saiu{background:rgba(139,92,246,.18);color:#b49bfa}
+  .pill.concluido{background:rgba(37,165,90,.16);color:#4ade80}
+  .pill.cancelado{background:rgba(110,101,92,.2);color:var(--cinza2)}
+  .btn-mini{background:var(--carvao2);border:1.5px solid var(--borda);border-radius:7px;padding:5px 10px;font-size:.68rem;font-weight:800;transition:.15s}
+  .btn-mini:hover{border-color:var(--amarelo);color:var(--amarelo)}
+
+  /* ============ MODAL ============ */
+  .fundo{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+  .fundo.on{display:flex}
+  .modal{background:var(--carvao);border:1.5px solid var(--borda2);border-radius:17px;max-width:540px;width:100%;max-height:92vh;overflow:auto}
+  .mod-top{padding:13px 17px;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--carvao);z-index:2}
+  .mod-top h3{font-size:.97rem;flex:1;font-weight:800}
+  .mod-x{font-size:1.6rem;line-height:1;color:var(--cinza);padding:0 4px}
+  .mod-x:hover{color:var(--creme)}
+  .mod-corpo{padding:17px}
+  .mod-sec{margin-bottom:15px}
+  .mod-sec h4{font-size:.64rem;text-transform:uppercase;letter-spacing:.6px;color:var(--cinza2);margin-bottom:6px;font-weight:800}
+  .mod-sec .vl{font-size:.86rem;white-space:pre-wrap;word-break:break-word}
+  .mod-acao{padding:0 17px 17px;display:grid;gap:8px}
+
+  /* ============ CHAT DA LOJA ============ */
+  .chat-msgs{padding:13px;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#170f08;border-radius:11px;min-height:70px}
+  .msg{max-width:82%;padding:8px 12px;border-radius:13px;font-size:.8rem;line-height:1.4;word-break:break-word}
+  .msg.cliente{align-self:flex-start;background:var(--carvao2);color:var(--creme);border-bottom-left-radius:4px}
+  .msg.loja{align-self:flex-end;background:var(--fogo);color:#fff;border-bottom-right-radius:4px}
+  .msg .hora{display:block;font-size:.61rem;opacity:.7;margin-top:2px}
+  .chat-escrever{display:flex;gap:8px;margin-top:9px}
+  .chat-escrever input{flex:1;background:#170f08;border:1.5px solid var(--borda);border-radius:10px;padding:11px 13px;color:var(--creme);font-size:.84rem;font-family:inherit}
+  .chat-escrever input:focus{outline:none;border-color:var(--amarelo)}
+  .chat-enviar{width:44px;height:44px;border-radius:11px;background:var(--fogo);display:grid;place-items:center;flex:0 0 auto;transition:.15s}
+  .chat-enviar:hover{background:#ff6835}
+  .chat-enviar svg{width:19px;height:19px;fill:#fff}
+  .chat-vazio{text-align:center;color:var(--cinza2);font-size:.76rem;padding:14px 0}
+
+  /* ============ TOAST ============ */
+  .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--amarelo);color:var(--marrom);padding:12px 22px;border-radius:999px;font-weight:800;font-size:.83rem;z-index:400;transition:transform .3s;box-shadow:0 12px 40px rgba(0,0,0,.7);max-width:92vw;text-align:center}
+  .toast.on{transform:translate(-50%,0)}
+  .toast.erro{background:var(--brasa);color:#fff}
+
+  /* ============ COMANDA 80mm ============ */
+  #comanda{display:none}
+  @media print{
+    body{background:#fff;color:#000;display:block;overflow:visible}
+    body>*{display:none !important}
+    #comanda{display:block !important}
+    @page{size:80mm auto;margin:2mm}
+    #comanda{width:72mm;font-family:"Courier New",Courier,monospace;font-size:11px;line-height:1.34;color:#000}
+    #comanda .c{text-align:center}
+    #comanda .b{font-weight:700}
+    #comanda .g{font-size:13px}
+    #comanda .gg{font-size:15px}
+    #comanda hr{border:none;border-top:1px dashed #000;margin:5px 0}
+    #comanda hr.s{border-top:1px solid #000}
+    #comanda .li{display:flex;justify-content:space-between;gap:6px}
+    #comanda .it{margin-bottom:4px}
+    #comanda .it .nm{display:block;font-weight:700;text-transform:uppercase}
+    #comanda .it .cmp{font-size:10px;padding-left:10px;line-height:1.3}
+    #comanda .it .cmp::before{content:"+"}
+    #comanda .obs-destaque{font-size:12px;font-weight:700;padding:3px 0}
+    #comanda .it .dt{display:flex;justify-content:space-between}
+    #comanda .gt{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+    #comanda .w{white-space:pre-wrap;word-break:break-word}
+  }
+
+  @media(max-width:1100px){
+    .kanban{grid-template-columns:repeat(2,1fr);overflow-y:auto}
+    .col{min-height:270px}
+  }
+  @media(max-width:640px){
+    .metricas{grid-template-columns:repeat(2,1fr)}
+    .kanban{grid-template-columns:1fr}
+  }
+
+  /* ================= HORÁRIO DE FUNCIONAMENTO ================= */
+  .hor-fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:250;display:none;
+    align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);
+  }
+  .hor-fundo.on{display:flex}
+  .hor-caixa{
+    background:var(--carvao);border:1.5px solid var(--borda2);border-radius:17px;
+    max-width:560px;width:100%;max-height:92vh;overflow:auto;
+  }
+  .hor-top{
+    padding:14px 17px;border-bottom:1px solid var(--borda);display:flex;
+    align-items:center;gap:10px;position:sticky;top:0;background:var(--carvao);z-index:2;
+  }
+  .hor-top h3{font-size:1rem;font-weight:800;flex:1}
+  .hor-corpo{padding:17px}
+  .hor-dica{
+    font-size:.76rem;color:var(--cinza);background:#170f08;border-left:3px solid var(--amarelo);
+    padding:9px 12px;border-radius:0 9px 9px 0;margin-bottom:15px;line-height:1.45;
+  }
+  .hor-dia{
+    display:grid;grid-template-columns:96px 1fr 1fr auto;gap:9px;align-items:center;
+    padding:9px 0;border-bottom:1px solid var(--borda);
+  }
+  .hor-dia:last-of-type{border-bottom:none}
+  .hor-dia .nm{font-size:.83rem;font-weight:800}
+  .hor-dia input[type=time]{
+    background:#170f08;border:1.5px solid var(--borda);border-radius:9px;
+    padding:8px 10px;color:var(--creme);font-size:.82rem;font-family:inherit;width:100%;
+  }
+  .hor-dia input[type=time]:focus{outline:none;border-color:var(--amarelo)}
+  .hor-dia.aberto-off input[type=time]{opacity:.35}
+  .hor-liga{
+    width:44px;height:24px;border-radius:999px;background:#3d3328;position:relative;
+    transition:.2s;flex:0 0 auto;cursor:pointer;
+  }
+  .hor-liga::after{
+    content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:var(--cinza2);transition:.2s;
+  }
+  .hor-liga.on{background:rgba(242,183,5,.3)}
+  .hor-liga.on::after{left:22px;background:var(--amarelo)}
+  .hor-acoes{padding:0 17px 17px;display:grid;gap:8px}
+  .hor-status{
+    font-size:.78rem;padding:10px 13px;border-radius:10px;margin-bottom:13px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .hor-status.aberto{background:rgba(37,165,90,.14);color:#4ade80;border:1px solid rgba(37,165,90,.35)}
+  .hor-status.fechado{background:rgba(194,56,31,.14);color:#ff8b7d;border:1px solid rgba(194,56,31,.35)}
+  @media(max-width:600px){
+    .hor-dia{grid-template-columns:1fr auto;gap:6px 8px;padding:11px 0}
+    .hor-dia .nm{grid-column:1}
+    .hor-dia .hor-liga{grid-column:2;grid-row:1}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <div class="ico"><img src="/logo.png" alt="Blaze Burger"></div>
+    <div>
+      <h1>Blaze Burger</h1>
+      <small>Gestor de Pedidos</small>
+    </div>
+  </div>
+
+  <div class="conexao" id="conexao">
+    <span class="pt"></span><span id="conexao-txt">conectando</span>
+  </div>
+
+  <div class="topo-dir">
+    <div class="sw" id="sw-auto" title="Aceita o pedido sozinho e já inicia o prazo">
+      <span class="tr"></span><span>Aceite automático</span>
+    </div>
+    <div class="sw" id="sw-print" title="Imprime a comanda quando o pedido entra">
+      <span class="tr"></span><span>Impressão automática</span>
+    </div>
+    <div class="sw" id="sw-som" title="Alerta sonoro em pedido novo">
+      <span class="tr"></span><span>Som</span>
+    </div>
+    <button class="bt" id="btn-horario">🕒 Horário</button>
+    <button class="bt" id="btn-teste-som">🔔 Testar som</button>
+    <button class="bt" id="btn-teste-print">🖨️ Teste de impressão</button>
+    <button class="bt vd" id="btn-pedido-teste">🧪 Pedido de teste</button>
+  </div>
+</header>
+
+<div class="abas">
+  <button class="aba on" data-aba="pedidos">📋 Pedidos <span class="n zero" id="aba-n">0</span></button>
+  <button class="aba" data-aba="historico">📊 Histórico e Faturamento</button>
+</div>
+
+<div class="metricas" id="metricas">
+  <div class="met n"><span>Novos</span><b id="m-novo">0</b></div>
+  <div class="met p"><span>Em preparo</span><b id="m-preparo">0</b></div>
+  <div class="met e"><span>Saiu / Pronto</span><b id="m-saiu">0</b></div>
+  <div class="met c"><span>Concluídos hoje</span><b id="m-concluido">0</b></div>
+  <div class="met f"><span>Faturamento hoje</span><b id="m-fatura">R$ 0,00</b></div>
+</div>
+
+<div class="kanban" id="kanban">
+  <section class="col destaque">
+    <div class="col-cab"><span class="bol" style="background:#c2381f"></span><h2>Novo</h2><span class="qtd" id="q-novo">0</span></div>
+    <div class="col-lista" id="l-novo"></div>
+  </section>
+  <section class="col">
+    <div class="col-cab"><span class="bol" style="background:#f2b705"></span><h2>Em preparo</h2><span class="qtd" id="q-preparo">0</span></div>
+    <div class="col-lista" id="l-preparo"></div>
+  </section>
+  <section class="col">
+    <div class="col-cab"><span class="bol" style="background:#8b5cf6"></span><h2>Saiu / Pronto</h2><span class="qtd" id="q-saiu">0</span></div>
+    <div class="col-lista" id="l-saiu"></div>
+  </section>
+  <section class="col">
+    <div class="col-cab"><span class="bol" style="background:#25a55a"></span><h2>Concluído</h2><span class="qtd" id="q-concluido">0</span></div>
+    <div class="col-lista" id="l-concluido"></div>
+  </section>
+</div>
+
+<div class="painel-hist" id="painel-hist" style="display:none">
+  <div class="filtros">
+    <button class="filtro on" data-hf="hoje">Hoje</button>
+    <button class="filtro" data-hf="7dias">Últimos 7 dias</button>
+    <button class="filtro" data-hf="30dias">Últimos 30 dias</button>
+    <button class="filtro" data-hf="todos">Todo o período</button>
+    <span style="margin-left:auto;font-size:.76rem;color:var(--cinza)" id="resumo-hist"></span>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Pedido</th><th>Data/Hora</th><th>Cliente</th><th>Modalidade</th><th>Pagamento</th>
+      <th>Prazo</th><th>Status</th><th style="text-align:right">Total</th><th></th>
+    </tr></thead>
+    <tbody id="corpo-hist"></tbody>
+  </table>
+</div>
+
+<div class="fundo" id="fundo">
+  <div class="modal">
+    <div class="mod-top"><h3 id="mod-titulo">Pedido</h3><button class="mod-x" id="mod-fechar">×</button></div>
+    <div class="mod-corpo" id="mod-corpo"></div>
+    <div class="mod-acao" id="mod-acao"></div>
+  </div>
+</div>
+
+<!-- ================= HORARIO DE FUNCIONAMENTO ================= -->
+<div class="hor-fundo" id="hor-fundo">
+  <div class="hor-caixa">
+    <div class="hor-top">
+      <h3>🕒 Horário de funcionamento</h3>
+      <button class="mod-x" id="hor-fechar">x</button>
+    </div>
+    <div class="hor-corpo">
+      <div class="hor-status" id="hor-status">—</div>
+      <div class="hor-dica">
+        Ligue os dias em que a loja abre e defina o horário. O site do cliente mostra
+        <b>"Aberto agora"</b> ou <b>"Fechado"</b> sozinho, pelo relógio — e muda na hora
+        em que o horário virar, sem você precisar mexer em nada.
+      </div>
+      <div id="hor-dias"></div>
+    </div>
+    <div class="hor-acoes">
+      <button class="cb principal" id="hor-salvar" style="padding:13px">💾 Salvar horário</button>
+      <button class="cb cinza" id="hor-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="comanda"></div>
+
+<script>
+/* ==========================================================================
+   BLAZE BURGER — GESTOR DE PEDIDOS
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const R$ = n => Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc = s => String(s==null?'':s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const ROTULO = {novo:'Novo', preparo:'Em preparo', saiu:'Saiu / Pronto', concluido:'Concluído', cancelado:'Cancelado'};
+
+let pedidos = [];
+let filtroHist = 'hoje';
+let abaAtual = 'pedidos';
+let aceiteAuto = false;
+let autoPrint = localStorage.getItem('bz_print') === '1';
+let somLigado = localStorage.getItem('bz_som') !== '0';
+let jaImpressos = new Set();
+let PRAZOS = {entrega:60, retirada:40};
+
+/* --------------------------- SOM --------------------------- */
+let ctx = null;
+function alerta(){
+  if (!somLigado) return;
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime;
+    [[1046.5,0],[1318.5,.18],[1046.5,.36],[1318.5,.54]].forEach(([f,at]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='square'; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001, t0+at);
+      g.gain.exponentialRampToValueAtTime(.3, t0+at+.015);
+      g.gain.exponentialRampToValueAtTime(.0001, t0+at+.15);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0+at); o.stop(t0+at+.17);
+    });
+  } catch(e){}
+}
+
+/* --------------------------- TOAST --------------------------- */
+let tTimer = null;
+function toast(msg, erro){
+  const t = $('toast');
+  t.textContent = msg; t.classList.toggle('erro', !!erro); t.classList.add('on');
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+/* --------------------------- CRONÔMETRO --------------------------- */
+function tempoRestante(p){
+  if (!p.prazoEm) return null;
+  const resta = new Date(p.prazoEm).getTime() - Date.now();
+  const min = Math.floor(Math.abs(resta) / 60000);
+  const seg = Math.floor((Math.abs(resta) % 60000) / 1000);
+  const txt = String(min).padStart(2,'0') + ':' + String(seg).padStart(2,'0');
+  return {resta, txt, estourado: resta <= 0, alerta: resta > 0 && resta < 10*60000};
+}
+
+function desde(iso){
+  const m = Math.floor((Date.now() - new Date(iso).getTime())/60000);
+  if (m < 1) return 'agora';
+  if (m < 60) return m + ' min';
+  return Math.floor(m/60) + 'h' + String(m%60).padStart(2,'0');
+}
+
+/* --------------------------- COMANDA 80mm --------------------------- */
+function comandaHTML(p){
+  let h = '';
+  h += '<div class="c b gg">BLAZE BURGER</div>';
+  h += '<div class="c">Na brasa, do jeito certo</div>';
+  h += '<hr class="s">';
+  h += '<div class="c b g">PEDIDO ' + esc(p.numPedido) + '</div>';
+  h += '<div class="c">' + esc(p.criadoEmTexto) + '</div>';
+  h += '<hr>';
+  h += '<div class="b">CLIENTE</div><div>' + esc(p.cliente.nome) + '</div>';
+  h += '<div>Tel: ' + esc(p.cliente.tel) + '</div>';
+  h += '<hr>';
+  if (p.modo === 'entrega'){
+    h += '<div class="b">ENDERECO DE ENTREGA</div><div class="w">' + esc(p.endereco) + '</div>';
+  } else {
+    h += '<div class="c b g">>>> RETIRADA NA LOJA <<<</div>';
+  }
+  h += '<hr><div class="b">ITENS</div>';
+  p.itens.forEach(i => {
+    // complementos do item, incluindo os gratuitos (molho, bebida do combo)
+    const comps = String(i.complementos || '').split('\u00b7').map(x => x.trim()).filter(Boolean);
+    const temComp = comps.length > 0;
+
+    h += '<div class="it">';
+    h += '<span class="nm">' + i.qtd + 'x ' + esc(i.nome) + '</span>';
+    if (temComp){
+      // uma linha por complemento, indentada, para a cozinha não pular nada
+      comps.forEach(c => { h += '<div class="cmp">' + esc(c) + '</div>'; });
+    }
+    h += '<div class="dt"><span>&nbsp;&nbsp;' + R$(i.preco) + '</span><span>' + R$(i.preco*i.qtd) + '</span></div>';
+    h += '</div>';
+  });
+  h += '<hr><div class="li"><span>Subtotal</span><span>' + R$(p.subtotal) + '</span></div>';
+  h += '<div class="li"><span>Entrega</span><span>GRATIS</span></div>';
+  h += '<hr class="s"><div class="gt"><span>TOTAL</span><span>' + R$(p.total) + '</span></div><hr class="s">';
+  h += '<div class="b">PAGAMENTO</div><div>' + esc(p.pagamento) + '</div>';
+  if (p.obs){
+    h += '<hr class="s">';
+    h += '<div class="c b g">*** OBSERVACAO DO CLIENTE ***</div>';
+    h += '<div class="w obs-destaque">' + esc(p.obs) + '</div>';
+    h += '<hr class="s">';
+  }
+  if (p.prazoEm){
+    h += '<hr><div class="b">PRAZO</div><div>' + p.prazoMinutos + ' min a partir do aceite</div>';
+  }
+  h += '<hr><div class="c">' + esc(p.aceitoEmTexto || p.criadoEmTexto) + '</div>';
+  h += '<div class="c b" style="margin-top:5px">Bom trabalho!</div>';
+  h += '<div class="c" style="margin-top:8px">.</div><div class="c">.</div>';
+  return h;
+}
+
+function imprimir(p){
+  $('comanda').innerHTML = comandaHTML(p);
+  setTimeout(() => window.print(), 50);
+  jaImpressos.add(p.numPedido);
+}
+
+/* --------------------------- API --------------------------- */
+async function api(rota, corpo){
+  const r = await fetch(rota, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo||{})});
+  if (!r.ok) throw new Error('falha');
+  return r.json();
+}
+
+async function mudarStatus(id, status){
+  try {
+    const d = await api('/api/status', {id, status});
+    const i = pedidos.findIndex(x => x.id === id);
+    if (i >= 0) pedidos[i] = d.pedido;
+    render(); if (abaAtual === 'historico') renderHist();
+    const p = pedidos.find(x => x.id === id);
+    if (p) toast('Pedido ' + p.numPedido + ' → ' + ROTULO[status]);
+  } catch(e){ toast('Não consegui atualizar', true); }
+}
+
+async function apagar(id){
+  if (!confirm('Apagar este pedido? Não pode ser desfeito.')) return;
+  try { await api('/api/apagar', {id}); pedidos = pedidos.filter(x => x.id !== id); render(); renderHist(); toast('Pedido apagado'); }
+  catch(e){ toast('Não consegui apagar', true); }
+}
+
+async function arquivar(){
+  const n = pedidos.filter(p => p.status === 'concluido' && !p.arquivado).length;
+  if (!n) return toast('Nenhum pedido concluído para arquivar');
+  if (!confirm('Arquivar ' + n + ' pedido(s)? Saem do quadro e ficam no histórico.')) return;
+  try { const d = await api('/api/arquivar', {}); pedidos.forEach(p => { if (p.status === 'concluido') p.arquivado = true; }); render(); renderHist(); toast((d.arquivados||n) + ' arquivado(s)'); }
+  catch(e){ toast('Não consegui arquivar', true); }
+}
+
+async function alternarAceiteAuto(){
+  try {
+    const d = await api('/api/aceite-automatico', {ativar: !aceiteAuto});
+    aceiteAuto = d.aceiteAutomatico;
+    atualizarSw();
+    toast(aceiteAuto ? '⚡ Aceite automático LIGADO' : 'Aceite automático desligado');
+  } catch(e){ toast('Não consegui alterar', true); }
+}
+
+/* --------------------------- RENDER --------------------------- */
+const hoje = iso => new Date(iso).toDateString() === new Date().toDateString();
+
+function renderMetricas(){
+  const v = pedidos.filter(p => !p.arquivado);
+  const n  = v.filter(p => p.status === 'novo').length;
+  const pr = v.filter(p => p.status === 'preparo').length;
+  const s  = v.filter(p => p.status === 'saiu').length;
+  const c  = v.filter(p => p.status === 'concluido').length;
+
+  $('m-novo').textContent = n;
+  $('m-preparo').textContent = pr;
+  $('m-saiu').textContent = s;
+  $('m-concluido').textContent = c;
+
+  const fat = v.filter(p => hoje(p.criadoEm) && p.status !== 'cancelado').reduce((a,p) => a + p.total, 0);
+  $('m-fatura').textContent = R$(fat);
+
+  $('q-novo').textContent = n; $('q-preparo').textContent = pr;
+  $('q-saiu').textContent = s; $('q-concluido').textContent = c;
+
+  const b = $('aba-n'); b.textContent = n; b.classList.toggle('zero', n === 0);
+
+  const atrasados = v.filter(p => p.prazoEm && ['preparo','saiu'].includes(p.status) &&
+    Date.now() > new Date(p.prazoEm).getTime()).length;
+
+  document.title = (n ? '(' + n + ') ' : '') + (atrasados ? '⚠ ' + atrasados + ' atrasado · ' : '') + 'Blaze Burger';
+}
+
+function cardHTML(p){
+  const tag = p.modo === 'entrega' ? 'entrega' : 'retirada';
+  const tagTxt = p.modo === 'entrega' ? '🛵 Entrega' : '🏪 Retirada';
+
+  const itens = p.itens.map(i => {
+    const comps = String(i.complementos || '').split('\u00b7').map(x => x.trim()).filter(Boolean);
+    const linhasComp = comps.map(c =>
+      '<div class="c-comp">+ ' + esc(c) + '</div>').join('');
+    return '<div class="c-it"><span class="q">' + i.qtd + 'x</span><span class="n">' + esc(i.nome) +
+           linhasComp + '</span><span class="v">' + R$(i.preco*i.qtd) + '</span></div>';
+  }).join('');
+
+  const tel = String(p.cliente.tel||'').replace(/\D/g,'');
+  const telLink = tel ? '<a href="https://wa.me/55' + tel + '" target="_blank" rel="noopener">' + esc(p.cliente.tel) + '</a>' : esc(p.cliente.tel);
+
+  const end = p.modo === 'entrega'
+    ? '<div class="c-linha"><span class="lb">Entrega</span><span class="vl">' + esc(p.endereco) + '</span></div>' : '';
+
+  const obs = p.obs ? '<div class="c-obs"><b>Observações</b>' + esc(p.obs) + '</div>' : '';
+
+  // cronômetro
+  let crono = '';
+  if (p.status === 'novo'){
+    crono = '<div class="c-crono aguardando"><span class="rel">⏸</span><span class="txt">Prazo inicia no aceite · ' +
+            (p.modo === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega) + ' min<br>Aguardando ' + desde(p.criadoEm) + '</span></div>';
+  } else if (p.prazoEm && p.status !== 'concluido' && p.status !== 'cancelado'){
+    const t = tempoRestante(p);
+    const cls = t.estourado ? 'estourado' : t.alerta ? 'alerta' : '';
+    crono = '<div class="c-crono ' + cls + '" data-crono="' + p.prazoEm + '">' +
+            '<span class="rel">' + (t.estourado ? '+' + t.txt : t.txt) + '</span>' +
+            '<span class="txt">' + (t.estourado ? 'Prazo estourado!' : 'restantes de ' + p.prazoMinutos + ' min') +
+            '<br>' + (p.modo === 'retirada' ? 'Retirada' : 'Entrega') + '</span></div>';
+  } else if (p.status === 'concluido'){
+    crono = '';
+  }
+
+  const naoLidas = p.naoLidasLoja || 0;
+  const seloChat = naoLidas ? '<span class="selo-chat">💬 ' + naoLidas + '</span>' : '';
+
+  let acoes = '';
+  if (p.status === 'novo'){
+    acoes = '<div class="c-linha-btn um"><button class="cb fogo" data-st="' + p.id + '" data-para="preparo">⚡ Aceitar e iniciar prazo</button></div>' +
+            '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="cancelado">✕ Recusar</button>' +
+            '<button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button></div>';
+  } else if (p.status === 'preparo'){
+    const alvo = p.modo === 'entrega' ? 'saiu' : 'concluido';
+    const rotulo = p.modo === 'entrega' ? '🛵 Despachar' : '✅ Pronto p/ retirada';
+    acoes = '<div class="c-linha-btn um"><button class="cb roxo" data-st="' + p.id + '" data-para="' + alvo + '">' + rotulo + '</button></div>' +
+            '<div class="c-linha-btn"><button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button>' +
+            '<button class="cb verde" data-st="' + p.id + '" data-para="concluido">✔ Concluir</button></div>';
+  } else if (p.status === 'saiu'){
+    acoes = '<div class="c-linha-btn um"><button class="cb verde" data-st="' + p.id + '" data-para="concluido">✅ Pedido entregue</button></div>' +
+            '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="preparo">↩ Voltar</button>' +
+            '<button class="cb principal" data-print="' + p.id + '">🖨️ Imprimir</button></div>';
+  } else if (p.status === 'cancelado'){
+    acoes = '<div class="c-linha-btn um"><button class="cb cinza" data-st="' + p.id + '" data-para="novo">↩ Reabrir</button></div>' +
+            '<button class="cb cinza" data-apagar="' + p.id + '">Apagar</button>';
+  } else {
+    acoes = '<div class="c-linha-btn"><button class="cb cinza" data-st="' + p.id + '" data-para="preparo">↩ Reabrir</button>' +
+            '<button class="cb principal" data-print="' + p.id + '">🖨️ Reimprimir</button></div>';
+  }
+
+  return '<article class="card ' + p.status + '" id="ped-' + p.id + '">' +
+    '<div class="c-top"><span class="c-num">' + esc(p.numPedido) + '</span>' +
+    '<span class="c-hora">' + esc(p.criadoEmTexto) + '</span>' +
+    '<span class="c-tag ' + tag + '">' + tagTxt + '</span></div>' +
+    '<div class="c-corpo">' +
+      '<div class="c-linha"><span class="lb">Cliente</span><span class="vl nome">' + esc(p.cliente.nome) + ' ' + seloChat + '</span></div>' +
+      '<div class="c-linha"><span class="lb">Tel</span><span class="vl">' + telLink + '</span></div>' +
+      end +
+      '<div class="c-itens">' + itens + '</div>' +
+      '<div class="c-total"><span>Total</span><span>' + R$(p.total) + '</span></div>' +
+      '<div class="c-pag">💳 <b>' + esc(p.pagamento) + '</b></div>' +
+      obs + crono +
+    '</div>' +
+    '<div class="c-acoes">' +
+      '<button class="cb azul" data-detalhe="' + p.id + '" style="padding:7px;font-size:.71rem">🔍 Detalhes e chat' + (naoLidas ? ' (' + naoLidas + ')' : '') + '</button>' +
+      acoes +
+    '</div></article>';
+}
+
+function render(){
+  renderMetricas();
+  const v = pedidos.filter(p => !p.arquivado);
+
+  [['novo','l-novo'],['preparo','l-preparo'],['saiu','l-saiu'],['concluido','l-concluido']].forEach(([st, alvo]) => {
+    const lista = v.filter(p => p.status === st);
+    $(alvo).innerHTML = lista.length ? lista.map(cardHTML).join('') : '<div class="col-vazia">Nenhum pedido aqui</div>';
+  });
+
+  // cancelados ficam visíveis na coluna Novo para não sumirem
+  const canc = v.filter(p => p.status === 'cancelado');
+  if (canc.length) $('l-novo').innerHTML += canc.map(cardHTML).join('');
+
+  document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => {
+    const p = pedidos.find(x => x.id === Number(b.dataset.print)); if (p) imprimir(p);
+  });
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => mudarStatus(Number(b.dataset.st), b.dataset.para));
+  document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = () => apagar(Number(b.dataset.apagar)));
+  document.querySelectorAll('[data-detalhe]').forEach(b => b.onclick = () => abrirDetalhe(Number(b.dataset.detalhe)));
+}
+
+/* --------------------------- DETALHE + CHAT --------------------------- */
+let pedidoAberto = null;
+
+function abrirDetalhe(id){
+  const p = pedidos.find(x => x.id === id);
+  if (!p) return;
+  pedidoAberto = p;
+  p.naoLidasLoja = 0;
+  render();
+
+  $('mod-titulo').innerHTML = 'Pedido ' + esc(p.numPedido) +
+    ' <span class="pill ' + p.status + '" style="margin-left:8px">' + ROTULO[p.status] + '</span>';
+
+  const itens = p.itens.map(i =>
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--borda)">' +
+    '<span><b style="color:var(--amarelo)">' + i.qtd + 'x</b> ' + esc(i.nome) + '</span>' +
+    '<span style="color:var(--cinza)">' + R$(i.preco*i.qtd) + '</span></div>').join('');
+
+  let tempoInfo = '';
+  if (p.aceitoEm){
+    const t = p.prazoEm ? tempoRestante(p) : null;
+    tempoInfo = 'Aceito em ' + esc(p.aceitoEmTexto) + '<br>Prazo de ' + p.prazoMinutos + ' minutos';
+    if (t) tempoInfo += ' — <b style="color:' + (t.estourado ? '#ff6b52' : t.alerta ? 'var(--amarelo)' : '#4ade80') + '">' +
+      (t.estourado ? 'estourado há ' + t.txt : 'faltam ' + t.txt) + '</b>';
+  } else {
+    tempoInfo = 'Aguardando aceite · recebido há ' + desde(p.criadoEm);
+  }
+
+  $('mod-corpo').innerHTML =
+    '<div class="mod-sec"><h4>Cliente</h4><div class="vl"><b>' + esc(p.cliente.nome) + '</b><br>' + esc(p.cliente.tel) + '</div></div>' +
+    '<div class="mod-sec"><h4>' + (p.modo === 'entrega' ? 'Endereço de entrega' : 'Retirada') + '</h4><div class="vl">' +
+      (p.modo === 'entrega' ? esc(p.endereco) : 'O cliente retira na loja') + '</div></div>' +
+    '<div class="mod-sec"><h4>Itens</h4>' + itens +
+      '<div style="display:flex;justify-content:space-between;padding-top:8px;font-size:.79rem;color:var(--cinza)"><span>Subtotal</span><span>' + R$(p.subtotal) + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:.79rem;color:var(--verde)"><span>Entrega</span><span>Grátis</span></div>' +
+      '<div style="display:flex;justify-content:space-between;padding-top:9px;margin-top:5px;border-top:1px solid var(--borda);font-weight:800;font-size:1.02rem"><span>Total</span><span style="color:var(--amarelo)">' + R$(p.total) + '</span></div></div>' +
+    '<div class="mod-sec"><h4>Pagamento</h4><div class="vl" style="color:var(--amarelo);font-weight:800">' + esc(p.pagamento) + '</div></div>' +
+    (p.obs ? '<div class="mod-sec"><h4>Observações</h4><div class="vl" style="background:rgba(242,183,5,.07);border-left:3px solid var(--amarelo);padding:9px 11px;border-radius:0 8px 8px 0">' + esc(p.obs) + '</div></div>' : '') +
+    '<div class="mod-sec"><h4>Prazo</h4><div class="vl" style="font-size:.8rem;color:var(--cinza)">' + tempoInfo + '</div></div>' +
+    '<div class="mod-sec"><h4>Conversa com o cliente</h4>' +
+      '<div class="chat-msgs" id="chat-msgs">' +
+        ((p.chat && p.chat.length) ? p.chat.map(m =>
+          '<div class="msg ' + m.de + '">' + esc(m.texto) + '<span class="hora">' + esc(m.emTexto) + '</span></div>').join('')
+         : '<div class="chat-vazio">Nenhuma mensagem ainda</div>') +
+      '</div>' +
+      '<div class="chat-escrever"><input type="text" id="chat-input" placeholder="Responder ao cliente...">' +
+      '<button class="chat-enviar" id="chat-enviar"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg></button></div>' +
+    '</div>';
+
+  $('mod-acao').innerHTML = '<button class="cb principal" id="mod-print" style="padding:13px">🖨️ Imprimir comanda (80mm)</button>' +
+    (p.status !== 'concluido' ? '<button class="cb verde" id="mod-concluir" style="padding:12px">✅ Marcar como concluído</button>' : '');
+
+  $('mod-print').onclick = () => imprimir(p);
+  if ($('mod-concluir')) $('mod-concluir').onclick = () => { mudarStatus(p.id, 'concluido'); $('fundo').classList.remove('on'); };
+
+  const enviar = async () => {
+    const campo = $('chat-input');
+    const texto = campo.value.trim();
+    if (!texto) return;
+    campo.value = '';
+    try {
+      await api('/api/chat/loja', {id: p.id, texto});
+      adicionarMsgChat({de:'loja', texto, emTexto: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+    } catch(e){ toast('Mensagem não enviada', true); }
+  };
+  $('chat-enviar').onclick = enviar;
+  $('chat-input').onkeydown = e => { if (e.key === 'Enter') enviar(); };
+
+  $('fundo').classList.add('on');
+}
+
+function receberMensagemCliente(m){
+  let i = pedidos.findIndex(x => x.id === Number(m.pedidoId));
+
+  // se o painel não tem o pedido (foi aberto depois, ou o pedido é antigo),
+  // recarrega a lista e tenta de novo
+  if (i < 0){
+    carregar().then(() => {
+      const j = pedidos.findIndex(x => x.id === Number(m.pedidoId));
+      if (j >= 0) guardarMensagem(j, m);
+      else {
+        // último recurso: mostra o alerta sem amarrar ao cartão
+        alerta();
+        toast('💬 ' + (m.clienteNome || 'Cliente') + ': ' + String(m.texto || '').slice(0,40));
+      }
+    });
+    return;
+  }
+  guardarMensagem(i, m);
+}
+
+function guardarMensagem(i, m){
+  if (!Array.isArray(pedidos[i].chat)) pedidos[i].chat = [];
+  if (!pedidos[i].chat.some(x => x.id === m.id)) pedidos[i].chat.push(m);
+
+  if (pedidoAberto && Number(pedidoAberto.id) === Number(m.pedidoId)){
+    adicionarMsgChat(m);                     // conversa aberta: mostra na hora
+    pedidos[i].naoLidasLoja = 0;
+  } else {
+    pedidos[i].naoLidasLoja = (pedidos[i].naoLidasLoja || 0) + 1;
+    render();
+  }
+  alerta();
+  toast('💬 ' + (pedidos[i].cliente && pedidos[i].cliente.nome || 'Cliente') +
+        ': ' + String(m.texto || '').slice(0,40));
+}
+
+function adicionarMsgChat(m){
+  const caixa = $('chat-msgs');
+  if (!caixa) return;
+  const vazio = caixa.querySelector('.chat-vazio');
+  if (vazio) vazio.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ' + m.de;
+  d.innerHTML = esc(m.texto) + '<span class="hora">' + esc(m.emTexto) + '</span>';
+  caixa.appendChild(d);
+  caixa.scrollTop = caixa.scrollHeight;
+}
+
+$('mod-fechar').onclick = () => $('fundo').classList.remove('on');
+$('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').classList.remove('on'); };
+
+/* --------------------------- HISTÓRICO --------------------------- */
+function recorte(){
+  const agora = Date.now();
+  return pedidos.filter(p => {
+    if (filtroHist === 'todos') return true;
+    const dias = filtroHist === 'hoje' ? 1 : filtroHist === '7dias' ? 7 : 30;
+    return (agora - new Date(p.criadoEm).getTime()) <= dias * 86400000;
+  });
+}
+
+function renderHist(){
+  const lista = recorte();
+  $('corpo-hist').innerHTML = lista.map(p => {
+    let prazoTxt = '—';
+    if (p.prazoEm){
+      const t = ['preparo','saiu'].includes(p.status) ? tempoRestante(p) : null;
+      prazoTxt = t
+        ? '<span style="color:' + (t.estourado ? '#ff6b52' : t.alerta ? 'var(--amarelo)' : '#4ade80') + ';font-weight:800">' +
+          (t.estourado ? 'estourou ' + t.txt : t.txt) + '</span>'
+        : p.prazoMinutos + ' min';
+    } else if (p.status === 'novo') prazoTxt = '<span style="color:var(--cinza2)">aguardando</span>';
+
+    return '<tr><td><b>' + esc(p.numPedido) + '</b></td>' +
+      '<td style="color:var(--cinza);font-size:.73rem">' + esc(p.criadoEmTexto) + '</td>' +
+      '<td>' + esc(p.cliente.nome) + '</td>' +
+      '<td style="color:var(--cinza);font-size:.74rem">' + (p.modo === 'entrega' ? '🛵 Entrega' : '🏪 Retirada') + '</td>' +
+      '<td style="color:var(--cinza);font-size:.74rem">' + esc(p.pagamento) + '</td>' +
+      '<td style="font-size:.74rem">' + prazoTxt + '</td>' +
+      '<td><span class="pill ' + p.status + '">' + ROTULO[p.status] + '</span></td>' +
+      '<td style="text-align:right;font-weight:800;color:var(--amarelo)">' + R$(p.total) + '</td>' +
+      '<td style="text-align:right;white-space:nowrap">' +
+        '<button class="btn-mini" data-hprint="' + p.id + '">🖨️</button> ' +
+        '<button class="btn-mini" data-hdet="' + p.id + '">Ver</button></td></tr>';
+  }).join('') || '<tr><td colspan="9" style="text-align:center;padding:34px;color:var(--cinza2)">Nenhum pedido neste período</td></tr>';
+
+  const validos = lista.filter(p => p.status !== 'cancelado');
+  const fat = validos.reduce((a,p) => a + p.total, 0);
+  const ticket = validos.length ? fat / validos.length : 0;
+  $('resumo-hist').innerHTML = lista.length + ' pedido(s) · Faturamento <b style="color:var(--amarelo)">' + R$(fat) +
+    '</b> · Ticket médio <b style="color:var(--amarelo)">' + R$(ticket) + '</b>';
+
+  document.querySelectorAll('[data-hprint]').forEach(b => b.onclick = () => {
+    const p = pedidos.find(x => x.id === Number(b.dataset.hprint)); if (p) imprimir(p);
+  });
+  document.querySelectorAll('[data-hdet]').forEach(b => b.onclick = () => abrirDetalhe(Number(b.dataset.hdet)));
+}
+
+document.querySelectorAll('.filtro').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.filtro').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); filtroHist = b.dataset.hf; renderHist();
+});
+
+/* --------------------------- ABAS --------------------------- */
+document.querySelectorAll('.aba').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.aba').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); abaAtual = b.dataset.aba;
+  const ehPedidos = abaAtual === 'pedidos';
+  $('kanban').style.display = ehPedidos ? 'grid' : 'none';
+  $('metricas').style.display = ehPedidos ? 'grid' : 'none';
+  $('painel-hist').style.display = ehPedidos ? 'none' : 'block';
+  if (!ehPedidos) renderHist();
+});
+
+/* --------------------------- INTERRUPTORES --------------------------- */
+function atualizarSw(){
+  $('sw-auto').classList.toggle('on', aceiteAuto);
+  $('sw-print').classList.toggle('on', autoPrint);
+  $('sw-som').classList.toggle('on', somLigado);
+}
+$('sw-auto').onclick = alternarAceiteAuto;
+$('sw-print').onclick = () => {
+  autoPrint = !autoPrint; localStorage.setItem('bz_print', autoPrint?'1':'0');
+  atualizarSw(); toast(autoPrint ? '🖨️ Impressão automática LIGADA' : 'Impressão automática desligada');
+};
+$('sw-som').onclick = () => {
+  somLigado = !somLigado; localStorage.setItem('bz_som', somLigado?'1':'0');
+  atualizarSw(); if (somLigado) alerta(); toast(somLigado ? '🔔 Som ligado' : 'Som desligado');
+};
+$('btn-teste-som').onclick = () => { const s = somLigado; somLigado = true; alerta(); somLigado = s; };
+$('btn-teste-print').onclick = () => imprimir({
+  numPedido:'TESTE', criadoEmTexto:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+  aceitoEmTexto:null, cliente:{nome:'IMPRESSAO DE TESTE', tel:'—'}, modo:'retirada', endereco:'',
+  itens:[{nome:'1x Comanda de teste', preco:0, qtd:1}], subtotal:0, entrega:0, total:0,
+  pagamento:'—', obs:'Se esta comanda saiu na impressora, esta tudo certo!', prazoMinutos:null, prazoEm:null
+});
+$('btn-pedido-teste').onclick = async () => {
+  const modelos = [
+    {nome:'Marina Souza', tel:'(99) 97777-1234', modo:'entrega',
+     endereco:'Rua das Acácias, 500 — Apto 12\nBairro: Jardim América\nRef.: portão azul',
+     pagamento:'Pix', obs:'Sem cebola, ponto da carne bem passado.',
+     itens:[{nome:'Blaze Bacon', preco:34.90, qtd:2},{nome:'Batata Cheddar e Bacon', preco:34.90, qtd:1},{nome:'Coca-Cola Lata 350ml', preco:7.00, qtd:2}]},
+    {nome:'Carlos Lima', tel:'(99) 98888-5566', modo:'retirada', endereco:'RETIRADA NA LOJA',
+     pagamento:'Dinheiro — troco para 100,00', obs:'',
+     itens:[{nome:'Combo Individual', preco:42.90, qtd:1},{nome:'Milkshake Ovomaltine 400ml', preco:22.90, qtd:1}]}
+  ];
+  const m = modelos[Math.floor(Math.random()*modelos.length)];
+  try { await api('/api/pedido', m); toast('Pedido de teste enviado 🧪'); }
+  catch(e){ toast('Não consegui criar o pedido de teste', true); }
+};
+
+/* --------------------------- HORARIO DE FUNCIONAMENTO --------------------------- */
+const DIAS_SEMANA = [
+  {k:'dom', nome:'Domingo'}, {k:'seg', nome:'Segunda'}, {k:'ter', nome:'Terca'},
+  {k:'qua', nome:'Quarta'},  {k:'qui', nome:'Quinta'},  {k:'sex', nome:'Sexta'},
+  {k:'sab', nome:'Sabado'}
+];
+let horarioAtual = null;
+
+function horaParaInput(n){
+  n = Number(n) || 0;
+  const h = Math.floor(n), m = Math.round((n - h) * 60);
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+function inputParaHora(t){
+  const partes = String(t || '0:0').split(':');
+  return Math.min(24, (Number(partes[0]) || 0) + (Number(partes[1]) || 0) / 60);
+}
+
+function abrirHorario(){
+  if (!horarioAtual){
+    horarioAtual = {};
+    DIAS_SEMANA.forEach(function(d){ horarioAtual[d.k] = { aberto:true, abre:19, fecha:23.5 }; });
+  }
+  desenharHorario();
+  buscarSituacao();
+  document.getElementById('hor-fundo').classList.add('on');
+}
+
+function desenharHorario(){
+  var html = '';
+  DIAS_SEMANA.forEach(function(d){
+    var c = horarioAtual[d.k] || { aberto:false, abre:19, fecha:23.5 };
+    html += '<div class="hor-dia ' + (c.aberto ? '' : 'aberto-off') + '" data-dia="' + d.k + '">'
+         +  '<span class="nm">' + d.nome + '</span>'
+         +  '<input type="time" data-campo="abre" value="' + horaParaInput(c.abre) + '">'
+         +  '<input type="time" data-campo="fecha" value="' + horaParaInput(c.fecha) + '">'
+         +  '<span class="hor-liga ' + (c.aberto ? 'on' : '') + '" data-liga="' + d.k + '"></span>'
+         +  '</div>';
+  });
+  document.getElementById('hor-dias').innerHTML = html;
+
+  document.querySelectorAll('[data-liga]').forEach(function(el){
+    el.onclick = function(){
+      var k = el.dataset.liga;
+      horarioAtual[k].aberto = !horarioAtual[k].aberto;
+      desenharHorario();
+    };
+  });
+  document.querySelectorAll('.hor-dia').forEach(function(el){
+    var k = el.dataset.dia;
+    el.querySelectorAll('input[type=time]').forEach(function(inp){
+      inp.onchange = function(){ horarioAtual[k][inp.dataset.campo] = inputParaHora(inp.value); };
+    });
+  });
+
+  atualizarAvisoHorario();
+}
+
+/* A situação vem do SERVIDOR (fuso de Brasília), nunca do relógio do aparelho.
+   Enquanto o servidor não responder, mostramos "conferindo..." em vez de chutar. */
+var situacaoServidor = null;
+var horaServidor = '';
+
+function situacaoLocal(){
+  if (situacaoServidor === null) return null;   // ainda não sabemos
+  return !!situacaoServidor;
+}
+
+async function buscarSituacao(){
+  try {
+    var r = await fetch('/api/situacao');
+    if (!r.ok) throw new Error('falha');
+    var d = await r.json();
+    situacaoServidor = d.situacao && d.situacao.aberto;
+    horaServidor = (d.situacao && d.situacao.horaSP) || '';
+    atualizarAvisoHorario();
+  } catch(e){
+    situacaoServidor = null;
+    atualizarAvisoHorario();
+  }
+}
+
+function atualizarAvisoHorario(){
+  var st = document.getElementById('hor-status');
+  if (!st) return;
+  var sit = situacaoLocal();
+
+  if (sit === null){
+    st.className = 'hor-status';
+    st.style.background = 'var(--carvao2)';
+    st.style.color = 'var(--cinza)';
+    st.style.border = '1px solid var(--borda)';
+    st.innerHTML = '⏳ Conferindo o horário no servidor...';
+    return;
+  }
+  st.style.background = '';
+  st.style.color = '';
+  st.style.border = '';
+  st.className = 'hor-status ' + (sit ? 'aberto' : 'fechado');
+  st.innerHTML = (sit
+    ? '🟢 Neste momento a loja aparece como <b>ABERTA</b> no site'
+    : '🔴 Neste momento a loja aparece como <b>FECHADA</b> no site')
+    + (horaServidor ? ' <span style="opacity:.75">· agora são ' + horaServidor + ' (Brasília)</span>' : '');
+}
+
+async function salvarHorario(){
+  try {
+    var r = await fetch('/api/funcionamento', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ funcionamento: horarioAtual })
+    });
+    if (!r.ok) throw new Error('falha');
+    var d = await r.json();
+    horarioAtual = d.funcionamento;
+    document.getElementById('hor-fundo').classList.remove('on');
+    toast('🕒 Horário salvo');
+    carregar();
+    buscarSituacao();
+  } catch(e){ toast('Não consegui salvar o horário', true); }
+}
+
+document.getElementById('btn-horario').onclick = abrirHorario;
+document.getElementById('hor-fechar').onclick = function(){ document.getElementById('hor-fundo').classList.remove('on'); };
+document.getElementById('hor-cancelar').onclick = function(){ document.getElementById('hor-fundo').classList.remove('on'); };
+document.getElementById('hor-fundo').onclick = function(e){
+  if (e.target === document.getElementById('hor-fundo')) document.getElementById('hor-fundo').classList.remove('on');
+};
+document.getElementById('hor-salvar').onclick = salvarHorario;
+
+/* --------------------------- TEMPO REAL --------------------------- */
+function conectar(){
+  const es = new EventSource('/eventos');
+  es.addEventListener('conectado', () => {
+    $('conexao').classList.add('on');
+    $('conexao-txt').textContent = 'online';
+    carregar();
+  });
+  es.addEventListener('novo-pedido', ev => {
+    const p = JSON.parse(ev.data);
+    if (pedidos.some(x => x.id === p.id)) return;
+    pedidos.unshift(p);
+    render();
+    alerta();
+    toast('🔔 Novo pedido ' + p.numPedido + ' — ' + p.cliente.nome);
+    if (autoPrint && !jaImpressos.has(p.numPedido)) setTimeout(() => imprimir(p), 800);
+  });
+  es.addEventListener('status', ev => {
+    const d = JSON.parse(ev.data);
+    const i = pedidos.findIndex(x => x.id === d.id);
+    if (i >= 0){ pedidos[i].status = d.status; if (d.prazoEm !== undefined) pedidos[i].prazoEm = d.prazoEm; render(); if (abaAtual==='historico') renderHist(); }
+  });
+  es.addEventListener('mensagem', ev => {
+    const m = JSON.parse(ev.data);
+    if (m.de !== 'cliente') return;              // mensagem da propria loja ja foi tratada
+    receberMensagemCliente(m);
+  });
+
+  // aviso redundante do servidor: garante o alerta mesmo se a mensagem falhar
+  es.addEventListener('chat-cliente', ev => {
+    const d = JSON.parse(ev.data);
+    alerta();
+    toast('💬 ' + (d.clienteNome || 'Cliente') + ': ' + String(d.texto || '').slice(0,40));
+  });
+  es.addEventListener('atrasado', ev => {
+    const d = JSON.parse(ev.data);
+    alerta();
+    toast('⚠️ Prazo estourado: ' + d.numPedido, true);
+  });
+  es.addEventListener('arquivado', () => { pedidos.forEach(p => { if (p.status === 'concluido') p.arquivado = true; }); render(); });
+  es.addEventListener('apagado', ev => {
+    const d = JSON.parse(ev.data);
+    pedidos = pedidos.filter(x => x.id !== d.id); render();
+  });
+  es.addEventListener('aceite-automatico', ev => {
+    const d = JSON.parse(ev.data);
+    aceiteAuto = d.ativo; atualizarSw();
+  });
+  es.onerror = () => {
+    $('conexao').classList.remove('on');
+    $('conexao-txt').textContent = 'reconectando';
+  };
+}
+
+async function carregar(){
+  try {
+    const r = await fetch('/api/pedidos');
+    const d = await r.json();
+    pedidos = d.pedidos || [];
+    if (typeof d.aceiteAutomatico === 'boolean') aceiteAuto = d.aceiteAutomatico;
+    if (d.prazos) PRAZOS = d.prazos;
+    render(); atualizarSw();
+    if (abaAtual === 'historico') renderHist();
+  } catch(e){ toast('Não consegui carregar os pedidos', true); }
+}
+
+/* --------------------------- REINICIA CRONÔMETROS --------------------------- */
+setInterval(() => {
+  if (abaAtual !== 'pedidos') return;
+  document.querySelectorAll('[data-crono]').forEach(el => {
+    const alvo = new Date(el.dataset.crono).getTime();
+    const resta = alvo - Date.now();
+    const min = Math.floor(Math.abs(resta)/60000), seg = Math.floor((Math.abs(resta)%60000)/1000);
+    const txt = String(min).padStart(2,'0') + ':' + String(seg).padStart(2,'0');
+    const rel = el.querySelector('.rel');
+    if (rel) rel.textContent = resta <= 0 ? '+' + txt : txt;
+    el.className = 'c-crono' + (resta <= 0 ? ' estourado' : resta < 600000 ? ' alerta' : '');
+  });
+}, 1000);
+
+/* --------------------------- INICIA --------------------------- */
+atualizarSw();
+render();
+conectar();
+
+document.addEventListener('click', function destravar(){
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch(e){}
+  document.removeEventListener('click', destravar);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f2b705">
+<title>Blaze Burger — Peça agora</title>
+
+<style>
+  :root{
+    --fogo:#e8562a; --brasa:#c2381f;
+    --amarelo:#f2b705; --amarelo2:#ffc93c;
+    --marrom:#3b2412; --marrom2:#5a3a1c;
+    --preto:#140d07; --carvao:#1e150d; --carvao2:#2a1d12;
+    --borda:#3a2a1b; --borda2:#4d3823;
+    --creme:#fdf6e8; --cinza:#a89880; --cinza2:#6f655c;
+    --verde:#25a55a;
+    --raio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(700px 340px at 50% -60px, rgba(242,183,5,.10), transparent 70%),
+      radial-gradient(500px 280px at 100% 45%, rgba(232,86,42,.05), transparent 70%),
+      var(--preto);
+    color:var(--creme);line-height:1.5;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  input,select,textarea{font-size:16px}   /* evita zoom automatico no iPhone */
+
+  /* ================= CAPA ================= */
+  .capa{
+    position:relative;width:100%;height:118px;
+    background:linear-gradient(150deg, var(--amarelo) 0%, #e8a000 38%, var(--fogo) 100%);
+  }
+  .capa::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(20,13,7,.08) 0%, rgba(20,13,7,.30) 40%, rgba(20,13,7,.72) 74%, var(--preto) 100%);
+  }
+  .capa::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(140px 100px at 6% 100%, rgba(232,86,42,.45), transparent 70%),
+      radial-gradient(140px 100px at 94% 100%, rgba(232,86,42,.45), transparent 70%);
+  }
+
+  /* ================= TOPO ================= */
+  header.topo{
+    position:sticky;top:0;z-index:60;
+    background:linear-gradient(180deg, rgba(28,19,11,.97), rgba(20,13,7,.99));
+    border-bottom:3px solid var(--amarelo);
+    box-shadow:0 5px 20px rgba(0,0,0,.55);
+    padding:9px 12px;display:flex;align-items:center;gap:10px;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:11px;flex:0 0 auto;
+    border:2px solid var(--amarelo);overflow:hidden;
+    background:linear-gradient(135deg, var(--amarelo), var(--fogo));
+    display:grid;place-items:center;
+    box-shadow:0 0 0 3px rgba(242,183,5,.12);
+  }
+  .logo-txt{font-size:1rem;font-weight:900;letter-spacing:-.5px;color:#2a1706}
+  .titulo{min-width:0;flex:1}
+  .titulo h1{
+    font-size:1rem;font-weight:900;letter-spacing:.3px;text-transform:uppercase;line-height:1.1;
+    background:linear-gradient(180deg,#fff6dd 0%, var(--amarelo) 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .titulo p{font-size:.66rem;color:var(--amarelo);opacity:.85}
+  .btn-social{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+  .social{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    border:1.5px solid var(--borda);background:var(--carvao2);
+    box-shadow:0 3px 10px rgba(0,0,0,.4);
+  }
+  .social.insta{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-color:transparent}
+  .social.zap{background:var(--verde);border-color:transparent}
+  .social svg{width:19px;height:19px;fill:#fff}
+
+  /* ================= FAIXA DE INFO ================= */
+  .info-loja{
+    background:linear-gradient(90deg, rgba(242,183,5,.07), rgba(232,86,42,.05), rgba(242,183,5,.07));
+    border-bottom:1px solid var(--borda);
+    padding:9px 12px;display:flex;gap:8px 12px;flex-wrap:wrap;
+    align-items:center;justify-content:center;font-size:.7rem;color:var(--cinza);
+  }
+  .info-loja b{color:var(--amarelo);font-weight:800}
+  .status{
+    display:inline-flex;align-items:center;gap:5px;font-weight:800;
+    padding:3px 10px;border-radius:999px;font-size:.68rem;
+  }
+  .status.aberto{background:rgba(37,165,90,.16);color:#4ade80;border:1px solid rgba(37,165,90,.4)}
+  .status.fechado{background:rgba(194,56,31,.16);color:#ff8b7d;border:1px solid rgba(194,56,31,.4)}
+  .status .pt{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  /* ================= BANNER ================= */
+  .banner{padding:20px 14px 6px;text-align:center}
+  .banner h2{font-size:1.3rem;font-weight:900;line-height:1.2;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+  .banner h2 em{color:var(--amarelo)}
+  .banner p{color:var(--cinza);font-size:.8rem;margin-top:6px}
+  .banner .linha-fogo{
+    width:64px;height:4px;margin:12px auto 0;border-radius:99px;
+    background:linear-gradient(90deg, var(--amarelo), var(--fogo), var(--amarelo));
+    box-shadow:0 0 14px rgba(232,86,42,.5);
+  }
+
+  .divisor{
+    height:3px;width:min(90%,1080px);margin:12px auto;
+    background:linear-gradient(90deg, transparent, var(--amarelo) 20%, var(--fogo) 50%, var(--amarelo) 80%, transparent);
+    opacity:.45;border-radius:99px;pointer-events:none;
+  }
+
+  /* ================= LAYOUT (base = celular) ================= */
+  .wrap{max-width:1080px;margin:0 auto;padding:8px 12px 30px;display:grid;grid-template-columns:1fr;gap:18px}
+
+  /* ================= CATEGORIAS ================= */
+  .cats{
+    display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    flex:0 0 auto;background:var(--carvao);color:var(--cinza);padding:8px 14px;
+    border-radius:999px;font-size:.78rem;font-weight:700;border:1.5px solid var(--borda);
+    transition:.15s;box-shadow:0 3px 10px rgba(0,0,0,.3);
+  }
+  .cat.on{
+    background:var(--amarelo);color:var(--marrom);border-color:var(--amarelo);
+    box-shadow:0 0 0 3px rgba(242,183,5,.18);
+  }
+
+  .grupo{margin-bottom:22px;scroll-margin-top:74px}
+  .grupo h3{
+    margin:4px 0 10px;padding:9px 12px;border-radius:12px;
+    font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;
+    background:linear-gradient(90deg, rgba(242,183,5,.16), rgba(232,86,42,.07) 55%, transparent);
+    border-left:5px solid var(--amarelo);border-bottom:none;
+    box-shadow:0 3px 12px rgba(0,0,0,.28);
+  }
+  .grupo h3 .ico{font-size:1.15rem;line-height:1}
+
+  /* ================= CARD DO ITEM ================= */
+  .item{
+    background:linear-gradient(180deg, #241a11 0%, var(--carvao) 100%);
+    border:1.5px solid var(--borda);border-radius:var(--raio);
+    padding:12px;display:flex;gap:10px;margin-bottom:9px;
+    align-items:center;position:relative;overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,.32);
+  }
+  .item-info{flex:1;min-width:0}
+  .item-info h4{
+    font-size:.93rem;font-weight:800;margin-bottom:3px;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .item-info p{font-size:.75rem;color:var(--cinza);margin-bottom:7px;line-height:1.4}
+  .preco{font-size:.97rem;font-weight:900;color:var(--amarelo)}
+  .tag{
+    font-size:.56rem;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+    background:var(--fogo);color:#fff;padding:2px 7px;border-radius:4px;
+  }
+  .btn-add{
+    background:var(--amarelo);color:var(--marrom);width:38px;height:38px;border-radius:11px;
+    font-size:1.35rem;line-height:1;display:grid;place-items:center;font-weight:800;
+    flex:0 0 auto;box-shadow:0 4px 12px rgba(242,183,5,.28);transition:.15s;
+  }
+  .btn-add:active{transform:scale(.94)}
+
+  /* combo em destaque */
+  .item.combo{
+    border-color:rgba(232,86,42,.5);
+    background:linear-gradient(180deg, #2c1a10 0%, #20150d 100%);
+  }
+  .item.combo::after{
+    content:"COMBO";position:absolute;top:8px;right:-30px;
+    background:linear-gradient(90deg, var(--amarelo), var(--fogo));
+    color:#1a1206;font-size:.52rem;font-weight:900;letter-spacing:1px;
+    padding:3px 32px;transform:rotate(38deg);
+  }
+
+  /* ================= CARRINHO (some no celular: usa a barra) ================= */
+  .lado{display:none}
+
+  .painel{
+    background:linear-gradient(180deg, #241a11, var(--carvao));
+    border:1.5px solid var(--borda);border-radius:var(--raio);overflow:hidden;
+    box-shadow:0 6px 22px rgba(0,0,0,.4);
+  }
+  .painel-top{
+    padding:12px 14px;border-bottom:1.5px solid var(--borda);
+    display:flex;align-items:center;gap:8px;font-weight:900;font-size:.92rem;
+    background:linear-gradient(90deg, rgba(242,183,5,.14), transparent);
+  }
+  .painel-top .cont{
+    margin-left:auto;background:var(--fogo);color:#fff;font-size:.68rem;font-weight:900;
+    min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 7px;
+  }
+  .vazio{padding:26px 16px;text-align:center;color:var(--cinza);font-size:.83rem}
+  .vazio .ico{font-size:2.4rem;opacity:.3;margin-bottom:8px}
+
+  .linha{padding:11px 14px;border-bottom:1px solid #241a11;display:flex;gap:10px;align-items:center}
+  .linha-info{flex:1;min-width:0}
+  .linha-info strong{font-size:.85rem;display:block;font-weight:700;margin-bottom:2px}
+  .linha-info em{font-size:.73rem;color:var(--cinza);font-style:normal}
+  .linha-info em b{color:var(--amarelo)}
+  .linha-info span{display:block;font-size:.7rem;color:var(--amarelo);line-height:1.35;margin:2px 0 3px}
+  .qtd{display:flex;align-items:center;gap:6px;background:#170f08;border-radius:999px;padding:3px;flex:0 0 auto}
+  .qtd button{
+    width:28px;height:28px;border-radius:50%;background:var(--carvao2);font-size:1rem;
+    line-height:1;display:grid;place-items:center;transition:.15s;
+  }
+  .qtd button:active{background:var(--amarelo);color:var(--marrom)}
+  .qtd span{font-size:.84rem;font-weight:800;min-width:16px;text-align:center}
+
+  .totais{padding:13px 14px;background:#170f08}
+  .tot{display:flex;justify-content:space-between;font-size:.82rem;color:var(--cinza);margin-bottom:6px}
+  .tot.grande{
+    font-size:1.1rem;color:var(--creme);font-weight:900;margin:10px 0 0;padding-top:10px;
+    border-top:1.5px dashed var(--borda);
+  }
+  .tot.grande span:last-child{color:var(--amarelo)}
+
+  .painel-acao{padding:0 14px 14px}
+
+  /* ================= BOTOES ================= */
+  .btn{
+    width:100%;padding:14px;border-radius:12px;font-size:.9rem;font-weight:900;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+  }
+  .btn-principal{background:var(--fogo);color:#fff;box-shadow:0 5px 16px rgba(232,86,42,.32)}
+  .btn-principal:active{transform:scale(.985)}
+  .btn-principal:disabled{background:var(--carvao2);color:#5c5145;box-shadow:none;cursor:not-allowed}
+  .btn-sec{background:transparent;border:1.5px solid var(--borda);color:var(--creme);margin-top:7px;font-size:.83rem;padding:11px}
+  .btn-sec:active{border-color:var(--amarelo);color:var(--amarelo)}
+
+  /* ================= FORMULARIO ================= */
+  .bloco{padding:14px;border-top:1px solid var(--borda)}
+  .bloco h4{font-size:.85rem;margin-bottom:11px;display:flex;align-items:center;gap:7px;font-weight:900}
+  .bloco h4 i{
+    width:21px;height:21px;border-radius:50%;background:var(--amarelo);color:var(--marrom);
+    font-size:.68rem;font-weight:900;display:grid;place-items:center;font-style:normal;flex:0 0 auto;
+  }
+  label{display:block;font-size:.72rem;color:var(--cinza);margin-bottom:4px;font-weight:700}
+  input[type=text],input[type=tel],select,textarea{
+    width:100%;background:#170f08;border:1.5px solid var(--borda);border-radius:10px;
+    padding:11px 12px;color:var(--creme);font-size:16px;font-family:inherit;margin-bottom:10px;
+    transition:.15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarelo);background:#1d1309}
+  input::placeholder,textarea::placeholder{color:#5c5145}
+  textarea{resize:vertical;min-height:62px}
+  .dupla{display:grid;grid-template-columns:1fr;gap:0}   /* celular: empilhado */
+  .opcoes{display:flex;gap:7px;margin-bottom:10px}
+  .opcoes label{
+    flex:1;margin:0;background:#170f08;border:1.5px solid var(--borda);border-radius:10px;
+    padding:11px 4px;text-align:center;font-size:.76rem;color:var(--creme);cursor:pointer;
+    font-weight:700;transition:.15s;
+  }
+  .opcoes input{display:none}
+  .opcoes label:has(input:checked){border-color:var(--amarelo);background:rgba(242,183,5,.1);color:var(--amarelo)}
+  .troco{display:none}
+  .troco.on{display:block}
+  .aviso{
+    font-size:.72rem;color:var(--cinza);background:#170f08;border-left:3px solid var(--amarelo);
+    padding:9px 11px;border-radius:0 9px 9px 0;margin-bottom:11px;line-height:1.45;
+  }
+
+  /* ================= RODAPE ================= */
+  footer{
+    position:relative;overflow:hidden;text-align:center;
+    background:linear-gradient(180deg, var(--carvao) 0%, #140d07 100%);
+    border-top:3px solid var(--amarelo);
+    padding:26px 14px 36px;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background:radial-gradient(400px 200px at 50% 0%, rgba(242,183,5,.16), transparent 70%);
+  }
+  footer>*{position:relative;z-index:1}
+  footer .f-logo{
+    width:72px;height:72px;border-radius:17px;margin:0 auto 11px;overflow:hidden;
+    border:2.5px solid var(--amarelo);
+    background:linear-gradient(135deg, var(--amarelo), var(--fogo));
+    display:grid;place-items:center;
+    box-shadow:0 0 0 5px rgba(242,183,5,.1);
+  }
+  footer .f-logo .logo-txt{font-size:1.6rem;font-weight:900;color:#2a1706}
+  footer h5{font-size:1.04rem;font-weight:900;margin-bottom:3px;text-transform:uppercase;color:var(--amarelo)}
+  footer .f-horario{font-size:.77rem;color:var(--cinza);margin-bottom:14px}
+  footer .f-botoes{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+  .f-btn{
+    display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:11px;
+    font-size:.79rem;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .f-btn.insta{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff}
+  .f-btn.zap{background:var(--verde);color:#fff}
+  .f-btn svg{width:16px;height:16px;fill:currentColor}
+  footer small{font-size:.68rem;color:#5c5145;display:block}
+
+  /* ================= MODAIS ================= */
+  .fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:200;display:none;
+    align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px);
+  }
+  .fundo.on{display:flex}
+  .modal{
+    background:var(--carvao);border:1.5px solid var(--borda);border-radius:17px;
+    max-width:460px;width:100%;max-height:92vh;overflow:auto;
+    box-shadow:0 20px 55px rgba(0,0,0,.72);
+  }
+  .mod-top{padding:15px 17px;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:10px}
+  .mod-top h3{font-size:.98rem;flex:1;font-weight:900}
+  .mod-x{font-size:1.6rem;line-height:1;color:var(--cinza);padding:0 4px}
+  .mod-corpo{padding:17px}
+  .resumo{background:#170f08;border-radius:11px;padding:13px;font-size:.82rem;margin-bottom:13px}
+  .resumo .l{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--cinza)}
+  .resumo .l:last-child{margin-bottom:0;color:var(--creme);font-weight:800;padding-top:8px;margin-top:4px;border-top:1.5px dashed var(--borda)}
+  .resumo .l b{color:var(--creme)}
+  .mod-acao{padding:0 17px 17px;display:grid;gap:8px}
+
+  /* ================= ACOMPANHAMENTO ================= */
+  .passos{display:flex;flex-direction:column;gap:0;margin:14px 0}
+  .passo{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:18px}
+  .passo:last-child{padding-bottom:0}
+  .passo::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--borda)}
+  .passo:last-child::before{display:none}
+  .passo.feito::before{background:var(--verde)}
+  .marca{
+    width:28px;height:28px;border-radius:50%;background:var(--carvao2);border:2px solid var(--borda);
+    display:grid;place-items:center;font-size:.78rem;flex:0 0 auto;z-index:1;
+  }
+  .passo.feito .marca{background:var(--verde);border-color:var(--verde);color:#fff}
+  .passo.atual .marca{background:var(--amarelo);border-color:var(--amarelo);color:var(--marrom);animation:pulsa 1.8s infinite}
+  @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(242,183,5,.5)}50%{box-shadow:0 0 0 8px rgba(242,183,5,0)}}
+  .passo-txt strong{font-size:.86rem;display:block;font-weight:800}
+  .passo-txt small{font-size:.73rem;color:var(--cinza)}
+
+  .cronometro{
+    text-align:center;background:#170f08;border-radius:12px;padding:14px;margin-bottom:13px;
+    border:1.5px solid var(--borda);box-shadow:0 4px 14px rgba(0,0,0,.3);
+  }
+  .cronometro .rot{font-size:.66rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+  .cronometro .tempo{
+    font-size:1.9rem;font-weight:900;color:var(--amarelo);font-variant-numeric:tabular-nums;
+    line-height:1.2;margin:2px 0;
+  }
+  .cronometro.alerta .tempo{color:#ffb020}
+  .cronometro.estourado .tempo{color:#ff6b52}
+  .cronometro .sub{font-size:.71rem;color:var(--cinza)}
+
+  /* ================= CHAT ================= */
+  .chat-caixa{
+    background:var(--carvao);border:1.5px solid var(--borda);border-radius:13px;
+    overflow:hidden;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);
+  }
+  .chat-top{
+    padding:10px 13px;background:var(--carvao2);border-bottom:1px solid var(--borda);
+    font-size:.8rem;font-weight:900;display:flex;align-items:center;gap:7px;
+  }
+  .chat-top .pt{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+  .chat-msgs{
+    padding:12px;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;
+    gap:8px;min-height:80px;-webkit-overflow-scrolling:touch;
+  }
+  .chat-msgs::-webkit-scrollbar{width:6px}
+  .chat-msgs::-webkit-scrollbar-thumb{background:var(--carvao2);border-radius:9px}
+  .msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:.81rem;line-height:1.4;word-break:break-word}
+  .msg.cliente{align-self:flex-end;background:var(--fogo);color:#fff;border-bottom-right-radius:4px}
+  .msg.loja{align-self:flex-start;background:var(--carvao2);color:var(--creme);border-bottom-left-radius:4px}
+  .msg .hora{display:block;font-size:.61rem;opacity:.7;margin-top:3px}
+  .chat-vazio{text-align:center;color:#5c5145;font-size:.76rem;padding:16px 0}
+  .chat-escrever{display:flex;gap:7px;padding:10px;border-top:1px solid var(--borda);background:var(--carvao2)}
+  .chat-escrever input{
+    flex:1;background:#170f08;border:1.5px solid var(--borda);border-radius:10px;
+    padding:11px 12px;color:var(--creme);font-size:16px;font-family:inherit;margin:0;
+  }
+  .chat-escrever input:focus{outline:none;border-color:var(--amarelo)}
+  .chat-enviar{
+    width:46px;height:46px;border-radius:11px;background:var(--fogo);color:#fff;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .chat-enviar svg{width:19px;height:19px;fill:#fff}
+
+  /* ================= TOAST ================= */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translate(-50%,140%);
+    background:var(--amarelo);color:var(--marrom);padding:12px 20px;border-radius:999px;
+    font-weight:900;font-size:.83rem;z-index:400;transition:transform .3s;
+    box-shadow:0 10px 34px rgba(0,0,0,.65);max-width:90vw;text-align:center;
+  }
+  .toast.on{transform:translate(-50%,0)}
+  .toast.erro{background:var(--brasa);color:#fff}
+
+  .escondido{display:none !important}
+
+  /* ================= TELA DO PRODUTO (mobile-first) ================= */
+  .prod-fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:210;display:none;
+    align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);
+  }
+  .prod-fundo.on{display:flex}
+  .prod-caixa{
+    background:var(--carvao);width:100%;max-height:94vh;
+    border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;
+    border:1.5px solid var(--borda);border-bottom:none;
+    box-shadow:0 -10px 44px rgba(0,0,0,.65);
+  }
+  .prod-cab{
+    padding:13px 14px;border-bottom:2px solid var(--borda);display:flex;gap:10px;
+    align-items:flex-start;flex:0 0 auto;
+    background:linear-gradient(180deg, rgba(242,183,5,.10), transparent), var(--carvao2);
+  }
+  .prod-cab .info{flex:1;min-width:0}
+  .prod-cab h3{font-size:1.02rem;font-weight:900;margin-bottom:3px}
+  .prod-cab p{font-size:.74rem;color:var(--cinza);line-height:1.4}
+  .prod-cab .preco{font-size:.98rem;font-weight:900;color:var(--amarelo);margin-top:5px}
+  .prod-x{font-size:1.7rem;line-height:1;color:var(--cinza);flex:0 0 auto;padding:0 2px}
+
+  .prod-rolagem{flex:1;overflow-y:auto;padding:0 14px;-webkit-overflow-scrolling:touch}
+  .prod-rolagem::-webkit-scrollbar{width:7px}
+  .prod-rolagem::-webkit-scrollbar-thumb{background:var(--carvao2);border-radius:9px}
+
+  .grp{padding:13px 0;border-bottom:1px solid var(--borda)}
+  .grp:last-child{border-bottom:none}
+  .grp-cab{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .grp-cab h4{font-size:.92rem;font-weight:900;flex:1;color:var(--amarelo)}
+  .grp-regra{
+    font-size:.58rem;font-weight:900;text-transform:uppercase;letter-spacing:.4px;
+    padding:3px 8px;border-radius:5px;white-space:nowrap;
+  }
+  .grp-regra.obrig{background:rgba(232,86,42,.2);color:#ff9b73}
+  .grp-regra.opc{background:var(--carvao2);color:var(--cinza)}
+  .grp-dica{font-size:.69rem;color:var(--cinza2);margin-bottom:8px;margin-top:-4px}
+
+  .opc{
+    display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:11px;
+    border:1.5px solid transparent;background:#170f08;margin-bottom:6px;transition:.12s;
+  }
+  .opc.marcada{border-color:var(--amarelo);background:rgba(242,183,5,.09);box-shadow:0 0 0 3px rgba(242,183,5,.1)}
+  .opc .caixa{
+    width:22px;height:22px;border:2px solid var(--borda2);flex:0 0 auto;
+    display:grid;place-items:center;font-size:.75rem;font-weight:900;color:var(--marrom);
+  }
+  .opc .caixa.redonda{border-radius:50%}
+  .opc .caixa.quadrada{border-radius:6px}
+  .opc.marcada .caixa{background:var(--amarelo);border-color:var(--amarelo)}
+  .opc .nome{flex:1;font-size:.83rem;font-weight:600}
+  .opc .valor{font-size:.8rem;font-weight:900;color:var(--amarelo);white-space:nowrap}
+  .opc .valor.gratis{color:var(--verde)}
+
+  .prod-pe{
+    padding:11px 14px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--borda);background:var(--carvao2);flex:0 0 auto;
+  }
+  .prod-qtd{display:flex;align-items:center;justify-content:center;gap:15px;margin-bottom:10px}
+  .prod-qtd button{
+    width:40px;height:40px;border-radius:11px;background:var(--carvao);
+    border:1.5px solid var(--borda);font-size:1.2rem;display:grid;place-items:center;
+  }
+  .prod-qtd button:active{border-color:var(--amarelo);color:var(--amarelo)}
+  .prod-qtd span{font-size:1.05rem;font-weight:900;min-width:26px;text-align:center}
+
+  /* ================= TELA DE FECHAMENTO ================= */
+  .fecho-fundo{
+    position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:220;display:none;
+    align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);
+  }
+  .fecho-fundo.on{display:flex}
+  .fecho-caixa{
+    background:var(--carvao);width:100%;max-height:94vh;
+    border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;
+    border:1.5px solid var(--borda);border-bottom:none;
+    box-shadow:0 -10px 44px rgba(0,0,0,.65);
+  }
+  .fecho-cab{
+    padding:13px 15px;border-bottom:1px solid var(--borda);display:flex;align-items:center;
+    gap:10px;flex:0 0 auto;background:var(--carvao2);
+  }
+  .fecho-cab h3{font-size:1rem;font-weight:900;flex:1}
+  .fecho-rolagem{flex:1;overflow-y:auto;padding:0 15px;-webkit-overflow-scrolling:touch}
+  .fecho-rolagem::-webkit-scrollbar{width:7px}
+  .fecho-rolagem::-webkit-scrollbar-thumb{background:var(--carvao2);border-radius:9px}
+  .fecho-itens{border-bottom:1px solid var(--borda);padding:13px 0}
+  .fecho-itens .fi{display:flex;gap:9px;font-size:.82rem;padding:5px 0;align-items:flex-start}
+  .fecho-itens .fi .q{color:var(--amarelo);font-weight:900;min-width:26px}
+  .fecho-itens .fi .n{flex:1;min-width:0}
+  .fecho-itens .fi .n em{display:block;font-size:.7rem;color:var(--amarelo);font-style:normal;line-height:1.35}
+  .fecho-itens .fi .v{color:var(--cinza);white-space:nowrap}
+  .fecho-pe{
+    padding:12px 15px calc(15px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--borda);background:var(--carvao2);flex:0 0 auto;
+  }
+  .fecho-pe .totais{padding:0 0 11px;background:none}
+
+  /* ================= BARRA DO CARRINHO (celular) ================= */
+  .barra-carrinho{
+    position:fixed;left:0;right:0;bottom:0;z-index:180;display:none;text-align:left;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(20,13,7,.94), var(--preto));
+    border-top:1.5px solid var(--amarelo);width:100%;
+    box-shadow:0 -6px 22px rgba(0,0,0,.5);
+  }
+  .barra-carrinho .bc-btn{
+    width:100%;padding:14px;border-radius:12px;background:var(--fogo);color:#fff;
+    font-size:.93rem;font-weight:900;display:flex;align-items:center;justify-content:center;
+    gap:9px;box-shadow:0 6px 20px rgba(232,86,42,.38);
+  }
+  .barra-carrinho .bc-qtd{
+    background:#fff;color:var(--fogo);font-size:.73rem;font-weight:900;
+    min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 7px;
+  }
+  .barra-carrinho.on{display:block}
+  body.tem-carrinho{padding-bottom:86px}
+
+  /* ================= TELAS MAIORES ================= */
+  @media(min-width:600px){
+    .capa{height:170px}
+    .banner{padding:26px 14px 8px}
+    .banner h2{font-size:1.6rem}
+    .logo{width:52px;height:52px;border-radius:13px}
+    .logo-txt{font-size:1.15rem}
+    .titulo h1{font-size:1.12rem}
+    .social{width:42px;height:42px;border-radius:12px}
+    .dupla{grid-template-columns:1fr 1fr;gap:10px}
+    .wrap{padding:12px 14px 40px}
+    .prod-caixa,.fecho-caixa{border-radius:18px;border-bottom:1.5px solid var(--borda);max-width:520px}
+    .prod-fundo,.fecho-fundo{align-items:center;padding:16px}
+    .grupo h3{font-size:1.06rem;padding:10px 13px}
+    .item{padding:13px;gap:12px}
+    .item-info h4{font-size:.97rem}
+    .btn-add{width:40px;height:40px}
+  }
+  @media(min-width:920px){
+    .capa{height:230px}
+    .banner h2{font-size:1.95rem}
+    .banner{padding:30px 14px 10px}
+    .wrap{grid-template-columns:1fr 350px;align-items:start;gap:22px;padding-bottom:60px}
+    .lado{display:block;position:sticky;top:78px}
+    .barra-carrinho{display:none !important}
+    body.tem-carrinho{padding-bottom:0}
+    .grupo scroll-margin-top:86px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= CAPA ================= -->
+<div class="capa"></div>
+
+<!-- ================= TOPO ================= -->
+<header class="topo">
+  <div class="logo"><span class="logo-txt">BB</span></div>
+  <div class="titulo">
+    <h1 id="t-nome">Blaze Burger</h1>
+    <p id="t-slogan">Na brasa, do jeito certo</p>
+  </div>
+  <div class="btn-social">
+    <a class="social insta" id="link-insta" href="#" target="_blank" rel="noopener" title="Instagram da Blaze Burger">
+      <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.88.4.4.66.8.88 1.4.17.4.37 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2-.22.6-.48 1-.88 1.4-.4.4-.8.66-1.4.88-.4.17-1 .37-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42-.6-.22-1-.48-1.4-.88-.4-.4-.66-.8-.88-1.4-.17-.4-.37-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.22-.6.48-1 .88-1.4.4-.4.8-.66 1.4-.88.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.43-1.3.83-.4.4-.63.8-.83 1.3-.16.4-.35 1-.4 2.1C2.6 9.9 2.6 10.3 2.6 12s0 2.1.07 3.3c.05 1.1.24 1.7.4 2.1.2.5.43.9.83 1.3.4.4.8.63 1.3.83.4.16 1 .35 2.1.4 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.43 1.3-.83.4-.4.63-.8.83-1.3.16-.4.35-1 .4-2.1.07-1.2.07-1.6.07-3.3s0-2.1-.07-3.3c-.05-1.1-.24-1.7-.4-2.1-.2-.5-.43-.9-.83-1.3-.4-.4-.8-.63-1.3-.83-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm6.2-8.3a1.15 1.15 0 11-2.3 0 1.15 1.15 0 012.3 0z"/></svg>
+    </a>
+    <a class="social zap" id="link-zap" href="#" target="_blank" rel="noopener" title="Falar no WhatsApp">
+      <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1112 20.2z"/></svg>
+    </a>
+  </div>
+</header>
+
+<!-- ================= INFO DA LOJA ================= -->
+<div class="info-loja">
+  <span class="status aberto" id="status-loja"><span class="pt"></span>Aberto agora</span>
+  <span id="i-horarios">Seg a Dom — 19h às 23h30</span>
+  <span>🛵 <b>Entrega grátis</b></span>
+</div>
+
+<!-- ================= BANNER ================= -->
+<div class="banner">
+  <h2>Peça em <em>3 passos</em><br>e receba em casa</h2>
+  <p>Monte seu pedido, informe o endereço e escolha o pagamento.<br>Cai direto na nossa chapa. 🔥</p>
+  <div class="linha-fogo"></div>
+</div>
+
+<div class="divisor"></div>
+
+<div class="wrap">
+  <!-- ============ CARDÁPIO ============ -->
+  <main>
+    <div class="cats" id="cats"></div>
+    <div id="menu"></div>
+  </main>
+
+  <!-- ============ CARRINHO ============ -->
+  <aside class="lado">
+    <div class="painel">
+      <div class="painel-top">
+        🛒 Seu pedido <span class="cont" id="cont-topo">0</span>
+      </div>
+
+      <div id="corpo-carrinho">
+        <div class="vazio" id="carrinho-vazio">
+          <div class="ico">🍔</div>
+          Seu carrinho está vazio.<br>Adicione itens do cardápio.
+        </div>
+
+        <div id="carrinho-lista"></div>
+
+        <div class="painel-acao" id="acao-carrinho">
+          <button class="btn btn-principal" id="btn-concluir">✅ Concluir pedido</button>
+          <button class="btn btn-sec" id="btn-limpar">🗑️ Limpar carrinho</button>
+        </div>
+
+
+      </div>
+
+      <div class="totais escondido" id="totais">
+        <div class="tot"><span>Subtotal</span><span id="t-sub">R$ 0,00</span></div>
+        <div class="tot"><span>Taxa de entrega</span><span style="color:var(--verde);font-weight:800">Grátis</span></div>
+        <div class="tot grande"><span>Total</span><span id="t-total">R$ 0,00</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="divisor"></div>
+
+<!-- ================= RODAPÉ ================= -->
+<footer>
+  <div class="f-logo"><span class="logo-txt">BB</span></div>
+  <h5>Blaze Burger</h5>
+  <p class="f-horario" id="f-horarios"></p>
+  <div class="f-botoes">
+    <a class="f-btn insta" id="f-insta" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.88.4.4.66.8.88 1.4.17.4.37 1 .42 2.2.07 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2-.22.6-.48 1-.88 1.4-.4.4-.8.66-1.4.88-.4.17-1 .37-2.2.42-1.3.07-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42-.6-.22-1-.48-1.4-.88-.4-.4-.66-.8-.88-1.4-.17-.4-.37-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.22-.6.48-1 .88-1.4.4-.4.8-.66 1.4-.88.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.43-1.3.83-.4.4-.63.8-.83 1.3-.16.4-.35 1-.4 2.1C2.6 9.9 2.6 10.3 2.6 12s0 2.1.07 3.3c.05 1.1.24 1.7.4 2.1.2.5.43.9.83 1.3.4.4.8.63 1.3.83.4.16 1 .35 2.1.4 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.43 1.3-.83.4-.4.63-.8.83-1.3.16-.4.35-1 .4-2.1.07-1.2.07-1.6.07-3.3s0-2.1-.07-3.3c-.05-1.1-.24-1.7-.4-2.1-.2-.5-.43-.9-.83-1.3-.4-.4-.8-.63-1.3-.83-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 110 9.8 4.9 4.9 0 010-9.8zm0 8.1a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zm6.2-8.3a1.15 1.15 0 11-2.3 0 1.15 1.15 0 012.3 0z"/></svg>
+      Seguir no Instagram
+    </a>
+    <a class="f-btn zap" id="f-zap" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1112 20.2z"/></svg>
+      Falar no WhatsApp
+    </a>
+  </div>
+  <small>Pedidos pelo site · entrega grátis</small>
+</footer>
+
+<!-- ============ TELA DO PRODUTO ============ -->
+<div class="prod-fundo" id="prod-fundo">
+  <div class="prod-caixa">
+    <div class="prod-cab">
+      <div class="info">
+        <h3 id="pd-nome">Produto</h3>
+        <p id="pd-desc"></p>
+        <div class="preco" id="pd-preco">R$ 0,00</div>
+      </div>
+      <button class="prod-x" id="pd-fechar">×</button>
+    </div>
+    <div class="prod-rolagem" id="pd-grupos"></div>
+    <div class="prod-pe">
+      <div class="prod-qtd">
+        <button id="pd-menos">−</button>
+        <span id="pd-qtd">1</span>
+        <button id="pd-mais">+</button>
+      </div>
+      <button class="btn btn-principal" id="pd-add">Adicionar ao carrinho</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= TELA DE FECHAMENTO ================= -->
+<div class="fecho-fundo" id="fecho-fundo">
+  <div class="fecho-caixa">
+    <div class="fecho-cab">
+      <h3>Finalizar pedido</h3>
+      <button class="prod-x" id="fecho-fechar">x</button>
+    </div>
+    <div class="fecho-rolagem">
+      <div class="fecho-itens" id="fecho-itens"></div>
+      <div id="bloco-form">
+          <div class="bloco">
+            <h4><i>1</i> Seus dados</h4>
+            <label for="f-nome">Nome completo *</label>
+            <input type="text" id="f-nome" placeholder="Como devemos chamar você?">
+            <label for="f-tel">WhatsApp *</label>
+            <input type="tel" id="f-tel" placeholder="(99) 99999-9999">
+          </div>
+
+          <div class="bloco">
+            <h4><i>2</i> Como você quer receber</h4>
+            <div class="opcoes">
+              <label><input type="radio" name="modo" value="entrega" checked><span>🛵 Entrega</span></label>
+              <label><input type="radio" name="modo" value="retirada"><span>🏪 Retirar</span></label>
+            </div>
+
+            <div id="campos-entrega">
+              <label for="f-rua">Rua / Avenida *</label>
+              <input type="text" id="f-rua" placeholder="Ex.: Rua das Acácias">
+              <div class="dupla">
+                <div>
+                  <label for="f-num">Número *</label>
+                  <input type="text" id="f-num" placeholder="123">
+                </div>
+                <div>
+                  <label for="f-comp">Complemento</label>
+                  <input type="text" id="f-comp" placeholder="Apto 42">
+                </div>
+              </div>
+              <label for="f-bairro">Bairro *</label>
+              <input type="text" id="f-bairro" placeholder="Ex.: Centro">
+              <label for="f-ref">Ponto de referência</label>
+              <input type="text" id="f-ref" placeholder="Ex.: ao lado da farmácia">
+            </div>
+          </div>
+
+          <div class="bloco">
+            <h4><i>3</i> Pagamento</h4>
+            <div class="opcoes">
+              <label><input type="radio" name="pago" value="Pix" checked><span>Pix</span></label>
+              <label><input type="radio" name="pago" value="Cartão"><span>Cartão</span></label>
+              <label><input type="radio" name="pago" value="Dinheiro"><span>Dinheiro</span></label>
+            </div>
+            <div id="campos-cartao" class="escondido">
+              <label for="f-parcela">Forma no cartão</label>
+              <select id="f-parcela">
+                <option>Crédito — maquininha na entrega</option>
+                <option>Débito — maquininha na entrega</option>
+              </select>
+            </div>
+            <div class="troco" id="campos-troco">
+              <label for="f-troco">Troco para quanto?</label>
+              <input type="text" id="f-troco" placeholder="Ex.: 100,00 (deixe vazio se não precisar)">
+            </div>
+            <label for="f-obs">Observações</label>
+            <textarea id="f-obs" placeholder="Ex.: sem cebola, ponto da carne, trocar refrigerante..."></textarea>
+          </div>
+
+          <div class="painel-acao">
+            <div class="aviso" id="aviso-pedido"></div>
+            <button class="btn btn-principal" id="btn-enviar">🔥 Enviar pedido</button>
+            <button class="btn btn-sec" id="btn-limpar">🗑️ Limpar carrinho</button>
+          </div>
+        </div>
+    </div>
+    <div class="fecho-pe">
+      <div class="totais" id="totais">
+        <div class="tot"><span>Subtotal</span><span id="t-sub">R$ 0,00</span></div>
+        <div class="tot"><span>Taxa de entrega</span><span style="color:var(--verde);font-weight:800">Grátis</span></div>
+        <div class="tot grande"><span>Total</span><span id="t-total">R$ 0,00</span></div>
+      </div>
+      <button class="btn btn-principal" id="btn-enviar">🔥 Enviar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BARRA DO CARRINHO (celular) ============ -->
+<button class="barra-carrinho" id="barra-carrinho">
+  <span class="bc-btn">🛒 Ver carrinho <span class="bc-qtd" id="bc-qtd">0</span></span>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<!-- ================= MODAL CONFIRMAÇÃO ================= -->
+<div class="fundo" id="fundo">
+  <div class="modal">
+    <div class="mod-top">
+      <h3>Confira seu pedido</h3>
+      <button class="mod-x" id="mod-fechar">×</button>
+    </div>
+    <div class="mod-corpo">
+      <div class="resumo" id="resumo"></div>
+      <p style="font-size:.78rem;color:var(--cinza);text-align:center">
+        Ao confirmar, seu pedido vai direto para a cozinha da Blaze Burger.
+      </p>
+    </div>
+    <div class="mod-acao">
+      <button class="btn btn-principal" id="btn-confirmar">🔥 Confirmar pedido</button>
+      <button class="btn btn-sec" id="btn-voltar">Voltar e editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL ACOMPANHAMENTO ================= -->
+<div class="fundo" id="fundo-acompanhar">
+  <div class="modal">
+    <div class="mod-top">
+      <h3 id="ac-titulo">Acompanhe seu pedido</h3>
+      <button class="mod-x" id="ac-fechar">×</button>
+    </div>
+    <div class="mod-corpo">
+      <div class="cronometro" id="cronometro">
+        <div class="rot" id="crono-rot">Aguardando confirmação</div>
+        <div class="tempo" id="crono-tempo">--:--</div>
+        <div class="sub" id="crono-sub">Você verá aqui o prazo assim que aceitarmos</div>
+      </div>
+
+      <div class="passos" id="passos"></div>
+
+      <div style="font-size:.8rem;color:var(--cinza);background:#170f08;border-radius:11px;padding:11px 13px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Pedido</span><b id="ac-num" style="color:var(--creme)">—</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Total</span><b id="ac-total" style="color:var(--amarelo)">—</b></div>
+      </div>
+
+      <div class="chat-caixa">
+        <div class="chat-top"><span class="pt"></span> Fale com a Blaze Burger</div>
+        <div class="chat-msgs" id="chat-msgs"><div class="chat-vazio">Dúvida sobre o pedido? Escreva aqui — a gente responde.</div></div>
+        <div class="chat-escrever">
+          <input type="text" id="chat-input" placeholder="Escreva sua mensagem...">
+          <button class="chat-enviar" id="chat-enviar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   BLAZE BURGER — PÁGINA DO CLIENTE
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const R$ = n => Number(n || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+let LOJA = {nome:'Blaze Burger', slogan:'Na brasa, do jeito certo',
+  whatsapp:'5599991292858', whatsappVisivel:'(99) 99129-2858',
+  instagram:'blazeburrguer', instagramUrl:'https://instagram.com/blazeburrguer',
+  horarios:'Seg, Qua, Qui, Sex, Sáb e Dom — 19h às 23h30',
+  abreAs:19, fechaAs:23.5, taxaEntrega:0, prazoEntrega:60, prazoRetirada:40};
+/* Cardapio embutido: se o servidor responder, ele sobrescreve com a versao mais recente. */
+let CARDAPIO = [
+      {cat:"Burgers", nome:"Clássico", desc:"Um clássico irresistível com pão macio, hambúrguer suculento, queijo derretido, alface crocante, tomate fresquinho e nosso molho especial da casa.", preco:18.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Burgers", nome:"Caramelizado", desc:"Ideal para quem ama um sabor marcante! Pão selado na manteiga, hambúrguer artesanal com queijo, cebola caramelizada no ponto certo, alface fresquinho, tomate e um toque de molho da casa. Uma delícia sofisticada.", preco:21.99, grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Burgers", nome:"Havaiano", desc:"Uma explosão de sabores tropicais! Pão fofinho, hambúrguer artesanal com queijo, fatia de abacaxi grelhado e molho especial da casa.", preco:21.99, grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Burgers", nome:"Bacon com cheddar", desc:"A combinação que conquista todo mundo! Pão fofinho, hambúrguer artesanal com fatias generosas de bacon crocante, queijo cheddar cremoso e um toque de maionese especial da casa.", preco:21.99, grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Burgers", nome:"Smash duplo", desc:"Duas carnes smash, cheddar derretido, cebola roxa fininha e nosso molho especial, tudo no pão brioche selado na manteiga e bacon crocante. Suculento e cheio de sabor.", preco:26.99, grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Supremos", nome:"Supremo Abacaxi com Bacon", desc:"Uma explosão de sabores tropicais! Pão fofinho, hambúrguer artesanal com queijo, abacaxi e bacon em cubos refogados e molho especial da casa.", preco:28.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Supremos", nome:"Supremo Caramelizado", desc:"Um clássico irresistível! Pão macio selado na manteiga, dois hambúrgueres artesanais suculentos, queijo derretido e cebola caramelizada no ponto certo.", preco:26.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Supremos", nome:"Supremo Bacon com Cheddar", desc:"A combinação que conquista todo mundo! Pão fofinho, 2 hambúrgueres artesanais com fatias generosas de bacon crocante, queijo cheddar cremoso e um toque de maionese especial da casa.", preco:26.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Supremos", nome:"Smash Supremo Triplo", desc:"Três carnes smash, cheddar derretido, cebola roxa fininha e nosso molho especial, tudo no pão brioche selado na manteiga, e bacon crocante cheio de sabor.", preco:31.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Escolha seu molho",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"turbine",nome:"Turbine seu lanche",obrigatorio:false,min:0,max:5,opcoes:[{nome:"Abacaxi na chapa",preco:3.99},{nome:"Queijo cheddar",preco:3.99},{nome:"Bacon crocante",preco:4.99},{nome:"Cebola caramelizada",preco:4.99},{nome:"Hambúrguer extra",preco:7.99}]},{id:"bebidas",nome:"Quer uma bebida?",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1L",preco:13.99},{nome:"Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Coca-Cola Lata 350ml",preco:7.99},{nome:"Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1L",preco:11.99},{nome:"Guaraná Jesus PET 1L",preco:12.99},{nome:"Coca-Cola Original 2L",preco:15.99},{nome:"Guaraná Jesus 2L",preco:15.99},{nome:"Guaraná 2L",preco:13.99}]},{id:"sucos",nome:"Quer um suco?",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]}]},
+      {cat:"Combos", nome:"Combo Clássico Individual", desc:"1 Clássico, 1 porção de batata frita e 1 refrigerante em lata. Perfeito para matar a fome sozinho, sem exagero no bolso.", preco:39.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"bebida",nome:"Bebida",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Coca-Cola Lata 350ml",preco:0},{nome:"Jesus Guaraná Lata 350ml",preco:0},{nome:"Guaraná Antarctica Lata 269ml",preco:0},{nome:"Coca-Cola 1L",preco:6.0},{nome:"Jesus Guaraná 1L",preco:4.0},{nome:"Guaraná Antarctica 1L",preco:4.0}]}]},
+      {cat:"Combos", nome:"Combo Clássico Casal", desc:"2 Clássicos, uma porção de batata frita e um refrigerante em lata. Quer a bebida de 1L? É só escolher e pagar a diferença.", preco:49.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"bebida",nome:"Bebida",obrigatorio:true,min:1,max:6,opcoes:[{nome:"Jesus Guaraná Lata 350ml",preco:0},{nome:"Coca-Cola Lata 350ml",preco:0},{nome:"Guaraná Antarctica Lata 269ml",preco:0},{nome:"Jesus Guaraná 1L",preco:4.0},{nome:"Coca-Cola 1L",preco:6.0},{nome:"Guaraná Antarctica 1L",preco:4.0}]}]},
+      {cat:"Combos", nome:"Combo GK Smash", desc:"Smash triplo, batata crinkle com cheddar e bacon, e refrigerante 350ml. Um combo insano pra quem não brinca com a fome!", preco:54.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"bebida",nome:"Bebida",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Jesus Guaraná Lata 350ml",preco:0},{nome:"Coca-Cola Lata 350ml",preco:0},{nome:"Guaraná Antarctica Lata 269ml",preco:0},{nome:"Jesus Guaraná 1L",preco:5.0},{nome:"Coca-Cola 1L",preco:7.0},{nome:"Guaraná Antarctica 1L",preco:5.0}]}]},
+      {cat:"Combos", nome:"Combo Dupla GK Smash", desc:"1 Smash Duplo + 1 Smash Triplo, 1 porção de batata crinkle com cheddar e bacon e 1 refrigerante de 1L. Perfeito para matar a fome com muito sabor!", preco:89.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"bebida",nome:"Bebidas",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Coca-Cola 1l",preco:0},{nome:"Guaraná Antarctica 1l",preco:0},{nome:"Guaraná Jesus Pet 1l",preco:0}]}]},
+      {cat:"Combos", nome:"Combo Amor & Bacon", desc:"2 hambúrgueres de Bacon com Cheddar, acompanhado de uma porção generosa de batata com cheddar e bacon, e como bebida acompanha um refrigerante de 1L da sua preferência.", preco:57.99, tag:"Oferta", grupos:[{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]},{id:"bebida",nome:"Bebidas",obrigatorio:true,min:1,max:1,opcoes:[{nome:"Coca-Cola 1l",preco:0},{nome:"Guaraná Antarctica 1l",preco:0},{nome:"Guaraná Jesus Pet 1l",preco:0}]}]},
+      {cat:"Acompanhamentos", nome:"Porção de Batata Frita", desc:"Batatas fritas crocantes por fora, macias por dentro, servidas no ponto perfeito! Acompanham molhos especiais pra deixar tudo ainda mais saboroso.", preco:15.99, tag:"Oferta", grupos:[{id:"sucos",nome:"Sucos",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]},{id:"bebidas",nome:"Bebidas",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1l",preco:13.99},{nome:"Refrigerante Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Refrigerante Coca-Cola Lata 350ml",preco:7.99},{nome:"Refrigerante Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1l",preco:11.99},{nome:"Refrigerante Guaraná Jesus Pet 1l",preco:12.99},{nome:"Refrigerante Coca-Cola Original 2l",preco:15.99},{nome:"Refrigerante Guarana Jesus 2l",preco:15.99},{nome:"Refrigerante Guaraná 2l",preco:13.99}]},{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]}]},
+      {cat:"Acompanhamentos", nome:"Porção de Batata Frita com Bacon e Cheddar", desc:"Batata frita crocante coberta com uma generosa camada de cheddar cremoso e pedaços de bacon crocante. Uma explosão de sabor!", preco:18.99, tag:"Oferta", grupos:[{id:"sucos",nome:"Sucos",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]},{id:"bebidas",nome:"Bebidas",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1l",preco:13.99},{nome:"Refrigerante Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Refrigerante Coca-Cola Lata 350ml",preco:7.99},{nome:"Refrigerante Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1l",preco:11.99},{nome:"Refrigerante Guaraná Jesus Pet 1l",preco:12.99},{nome:"Refrigerante Coca-Cola Original 2l",preco:15.99},{nome:"Refrigerante Guarana Jesus 2l",preco:15.99},{nome:"Refrigerante Guaraná 2l",preco:13.99}]},{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]}]},
+      {cat:"Acompanhamentos", nome:"Batata Crinkle", desc:"Crocante por fora, macia por dentro e cheia de personalidade! Nossa Batata Crinkle tem cortes ondulados que deixam cada mordida ainda mais saborosa.", preco:17.99, tag:"Oferta", grupos:[{id:"sucos",nome:"Sucos",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]},{id:"bebidas",nome:"Bebidas",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1l",preco:13.99},{nome:"Refrigerante Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Refrigerante Coca-Cola Lata 350ml",preco:7.99},{nome:"Refrigerante Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1l",preco:11.99},{nome:"Refrigerante Guaraná Jesus Pet 1l",preco:12.99},{nome:"Refrigerante Coca-Cola Original 2l",preco:15.99},{nome:"Refrigerante Guarana Jesus 2l",preco:15.99},{nome:"Refrigerante Guaraná 2l",preco:13.99}]},{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]}]},
+      {cat:"Acompanhamentos", nome:"Batata Crinkle com Cheddar e Bacon", desc:"Um clássico que nunca decepciona! Nossa irresistível Batata Crinkle ganha uma camada generosa de cheddar cremoso e é finalizada com bacon crocante por cima.", preco:19.99, tag:"Oferta", grupos:[{id:"sucos",nome:"Sucos",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]},{id:"bebidas",nome:"Bebidas",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1l",preco:13.99},{nome:"Refrigerante Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Refrigerante Coca-Cola Lata 350ml",preco:7.99},{nome:"Refrigerante Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1l",preco:11.99},{nome:"Refrigerante Guaraná Jesus Pet 1l",preco:12.99},{nome:"Refrigerante Coca-Cola Original 2l",preco:15.99},{nome:"Refrigerante Guarana Jesus 2l",preco:15.99},{nome:"Refrigerante Guaraná 2l",preco:13.99}]},{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]}]},
+      {cat:"Acompanhamentos", nome:"Onion Rings", desc:"Acompanhamento de respeito! Nossas Onion Rings são feitas com fatias generosas de cebola empanadas em uma massa leve e super crocante.", preco:17.99, tag:"Oferta", grupos:[{id:"sucos",nome:"Sucos",obrigatorio:false,min:0,max:4,opcoes:[{nome:"Suco de Acerola 500ml",preco:12.99},{nome:"Suco de Caju 500ml",preco:12.99},{nome:"Suco de Goiaba 500ml",preco:12.99},{nome:"Suco de Maracujá 500ml",preco:12.99}]},{id:"bebidas",nome:"Bebidas",obrigatorio:false,min:0,max:9,opcoes:[{nome:"Coca-Cola 1l",preco:13.99},{nome:"Refrigerante Guaraná Antarctica Lata 350ml",preco:6.99},{nome:"Refrigerante Coca-Cola Lata 350ml",preco:7.99},{nome:"Refrigerante Jesus Guaraná Lata 350ml",preco:7.99},{nome:"Guaraná Antarctica 1l",preco:11.99},{nome:"Refrigerante Guaraná Jesus Pet 1l",preco:12.99},{nome:"Refrigerante Coca-Cola Original 2l",preco:15.99},{nome:"Refrigerante Guarana Jesus 2l",preco:15.99},{nome:"Refrigerante Guaraná 2l",preco:13.99}]},{id:"molhos",nome:"Molhos",obrigatorio:true,min:1,max:3,opcoes:[{nome:"Maionese verde",preco:0},{nome:"Maionese de alho",preco:0},{nome:"Maionese apimentada",preco:0}]}]},
+      {cat:"Sucos", nome:"Suco de Acerola 500ml", desc:"Suco natural, feito na hora.", preco:12.99},
+      {cat:"Sucos", nome:"Suco de Caju 500ml", desc:"Suco natural, feito na hora.", preco:12.99},
+      {cat:"Sucos", nome:"Suco de Goiaba 500ml", desc:"Suco natural, feito na hora.", preco:12.99},
+      {cat:"Sucos", nome:"Suco de Maracujá 500ml", desc:"Suco natural, feito na hora.", preco:12.99},
+      {cat:"Bebidas", nome:"Coca-Cola 1L", desc:"Garrafa de 1 litro, gelada.", preco:13.99},
+      {cat:"Bebidas", nome:"Guaraná Antarctica Lata 350ml", desc:"Lata gelada.", preco:6.99},
+      {cat:"Bebidas", nome:"Coca-Cola Lata 350ml", desc:"Lata gelada.", preco:7.99},
+      {cat:"Bebidas", nome:"Jesus Guaraná Lata 350ml", desc:"Lata gelada.", preco:7.99},
+      {cat:"Bebidas", nome:"Guaraná Antarctica 1L", desc:"Garrafa de 1 litro, gelada.", preco:11.99},
+      {cat:"Bebidas", nome:"Guaraná Jesus PET 1L", desc:"Garrafa PET de 1 litro, gelada.", preco:12.99},
+      {cat:"Bebidas", nome:"Coca-Cola Original 2L", desc:"Garrafa de 2 litros, gelada.", preco:15.99},
+      {cat:"Bebidas", nome:"Guaraná Jesus 2L", desc:"Garrafa de 2 litros, gelada.", preco:15.99},
+      {cat:"Bebidas", nome:"Guaraná 2L", desc:"Garrafa de 2 litros, gelada.", preco:13.99}
+    ];
+let carrinho = [];
+let pedidoAtual = null;
+let fonte = null;
+let PRAZOS = {entrega:60, retirada:40};
+
+/* --------------------------- CARREGAR DADOS --------------------------- */
+async function carregarLoja(){
+  try {
+    const r = await fetch('/api/cardapio');
+    if (!r.ok) throw new Error('sem cardapio no servidor');
+    const texto = await r.text();
+    let d = null;
+    try { d = JSON.parse(texto); } catch(e){ throw new Error('resposta nao e JSON'); }
+    // só usa o cardápio do servidor se ele realmente tiver itens válidos
+    if (d && d.loja) LOJA = Object.assign({}, LOJA, d.loja);
+    if (d && Array.isArray(d.cardapio) && d.cardapio.length) CARDAPIO = d.cardapio;
+    if (d && d.loja){
+      PRAZOS = {entrega: d.loja.prazoEntrega || 60, retirada: d.loja.prazoRetirada || 40};
+    }
+
+    $('t-nome').textContent = LOJA.nome;
+    $('t-slogan').textContent = LOJA.slogan;
+    $('i-horarios').textContent = LOJA.horarios;
+    $('f-horarios').textContent = LOJA.horarios;
+    document.title = LOJA.nome + ' — Peça agora';
+
+    const zap = 'https://wa.me/' + LOJA.whatsapp;
+    $('link-zap').href = zap;
+    $('f-zap').href = zap;
+    $('link-insta').href = LOJA.instagramUrl;
+    $('f-insta').href = LOJA.instagramUrl;
+
+    renderMenu();
+    renderCarrinho();
+    statusLoja();
+  } catch(e){
+    // servidor indisponivel: usa o cardapio embutido nesta pagina
+    console.warn('servidor indisponivel, usando cardapio local');
+    try {
+      document.getElementById('t-nome').textContent = LOJA.nome;
+      document.getElementById('t-slogan').textContent = LOJA.slogan;
+      document.getElementById('i-horarios').textContent = LOJA.horarios;
+      document.getElementById('f-horarios').textContent = LOJA.horarios;
+      document.getElementById('link-insta').href = LOJA.instagramUrl;
+      document.getElementById('f-insta').href = LOJA.instagramUrl;
+      var z = 'https://wa.me/' + LOJA.whatsapp;
+      document.getElementById('link-zap').href = z;
+      document.getElementById('f-zap').href = z;
+      renderMenu();
+      renderCarrinho();
+      statusLoja();
+    } catch(err){ console.error(err); }
+  }
+}
+
+function statusLoja(){
+  const agora = new Date();
+  const h = agora.getHours() + agora.getMinutes()/60;
+  const aberto = h >= LOJA.abreAs && h <= LOJA.fechaAs;
+  const el = $('status-loja');
+  el.className = 'status ' + (aberto ? 'aberto' : 'fechado');
+  el.innerHTML = '<span class="pt"></span>' + (aberto
+    ? 'Aberto agora'
+    : 'Fechado agora — ' + (LOJA.textoHoje || 'voltamos no horário'));
+  // loja fechada = sem pedido
+  bloquearPedido(!aberto);
+}
+
+/* --------------------------- BLOQUEIO QUANDO FECHADO --------------------------- */
+let lojaAberta = true;
+
+function bloquearPedido(fechado){
+  lojaAberta = !fechado;
+
+  // barra do carrinho: vira aviso
+  const barra = $('barra-carrinho');
+  if (barra){
+    const btn = barra.querySelector('.bc-btn');
+    if (btn){
+      if (fechado){
+        btn.innerHTML = '🔒 Loja fechada agora';
+        btn.style.background = 'var(--carvao2)';
+        btn.style.color = 'var(--cinza)';
+        btn.style.boxShadow = 'none';
+      } else {
+        const n = carrinho.reduce((a,l) => a + l.qtd, 0);
+        btn.innerHTML = '🛒 Ver carrinho <span class="bc-qtd" id="bc-qtd">' + n + '</span>';
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.style.boxShadow = '';
+      }
+    }
+  }
+
+  // botao de enviar, dentro da tela de fechamento
+  const env = $('btn-enviar');
+  if (env){
+    env.disabled = fechado;
+    env.textContent = fechado ? '🔒 Loja fechada agora' : '🔥 Enviar pedido';
+  }
+
+  // botao de concluir, no carrinho lateral
+  const con = $('btn-concluir');
+  if (con){
+    con.disabled = fechado;
+    con.textContent = fechado ? '🔒 Loja fechada agora' : '✅ Concluir pedido';
+  }
+}
+
+/* --------------------------- MENU --------------------------- */
+function renderMenu(){
+  const cats = [...new Set(CARDAPIO.map(i => i.cat))];
+  $('cats').innerHTML = cats.map((c,i) =>
+    `<button class="cat${i===0?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+
+  $('menu').innerHTML = cats.map(c => {
+    const itens = CARDAPIO.filter(i => i.cat === c).map(i => `
+      <div class="item${i.cat==='Combos'?' combo':''}">
+        <div class="item-info">
+          <h4>${esc(i.nome)}${i.tag?`<span class="tag">${esc(i.tag)}</span>`:''}</h4>
+          <p>${esc(i.desc)}</p>
+          <div class="preco">${R$(i.preco)}</div>
+        </div>
+        <button class="btn-add" data-add="${esc(i.nome)}" title="Adicionar">+</button>
+      </div>`).join('');
+    const ICONES = {
+      'Burgers':'🍔','Supremos':'👑','Combos':'🔥',
+      'Acompanhamentos':'🍟','Sucos':'🥤','Bebidas':'🧊'
+    };
+    return `<section class="grupo" id="g-${esc(c).replace(/\s/g,'-')}">
+              <h3><span class="ico">${ICONES[c] || '🍽️'}</span> ${esc(c)}</h3>${itens}</section>`;
+  }).join('');
+
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const p = CARDAPIO.find(i => i.nome === b.dataset.add);
+    if (!p){ toast('Item não encontrado', true); return; }
+    if (Array.isArray(p.grupos) && p.grupos.length){
+      try { abrirProduto(p); }
+      catch(err){ console.error('falha ao abrir produto:', err); addItem(p.nome); }
+    } else {
+      addItem(p.nome);
+    }
+  });
+  document.querySelectorAll('.cat').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.cat').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const alvo = document.getElementById('g-' + b.dataset.cat.replace(/\s/g,'-'));
+    if (alvo) window.scrollTo({top: alvo.offsetTop - 80, behavior:'smooth'});
+  });
+}
+
+/* --------------------------- CARRINHO --------------------------- */
+/* --- monta a descricao legivel dos complementos escolhidos --- */
+function resumoEscolhas(escolhas){
+  const partes = [];
+  Object.keys(escolhas || {}).forEach(gid => {
+    const grupoEscolhido = escolhas[gid];
+    if (!grupoEscolhido || !grupoEscolhido.length) return;
+    partes.push(grupoEscolhido.join(', '));
+  });
+  return partes.join(' · ');
+}
+
+function addItem(nome, escolhas, qtdExtra){
+  const prod = CARDAPIO.find(i => i.nome === nome);
+  if (!prod){
+    toast('Item não encontrado no cardápio', true);
+    return;
+  }
+
+  const qtd = Math.max(1, parseInt(qtdExtra, 10) || 1);
+  const resumo = resumoEscolhas(escolhas);
+  const chave = nome + '|' + resumo;
+
+  let preco = Number(prod.preco) || 0;
+  if (escolhas){
+    Object.keys(escolhas).forEach(gid => {
+      const grupo = (prod.grupos || []).find(g => g.id === gid);
+      if (!grupo) return;
+      escolhas[gid].forEach(nm => {
+        const o = grupo.opcoes.find(x => x.nome === nm);
+        if (o) preco += Number(o.preco) || 0;
+      });
+    });
+  }
+
+  const linha = carrinho.find(l => l.chave === chave);
+  if (linha) linha.qtd += qtd;
+  else carrinho.push({chave, nome, resumo, preco, qtd});
+
+  renderCarrinho();
+  toast(nome + ' adicionado 🔥');
+}
+
+function mudarQtd(chave, delta){
+  const l = carrinho.find(x => x.chave === chave);
+  if (!l) return;
+  l.qtd += delta;
+  if (l.qtd <= 0) carrinho = carrinho.filter(x => x.chave !== chave);
+  renderCarrinho();
+}
+
+const subtotal = () => carrinho.reduce((s,l) => s + l.preco * l.qtd, 0);
+const modoEntrega = () => document.querySelector('input[name=modo]:checked').value;
+const taxa = () => 0;   // entrega grátis
+const total = () => subtotal() + taxa();
+
+function renderCarrinho(){
+  // normaliza linhas antigas que não têm 'chave' (evita item invisível no carrinho)
+  carrinho = carrinho.filter(l => l && l.nome && l.qtd > 0).map(l => {
+    if (!l.chave) l.chave = l.nome + '|' + (l.resumo || '');
+    if (typeof l.preco !== 'number') l.preco = Number(l.preco) || 0;
+    if (!l.resumo) l.resumo = '';
+    return l;
+  });
+  const n = carrinho.reduce((s,l) => s + l.qtd, 0);
+  $('cont-topo').textContent = n;
+  $('carrinho-vazio').style.display = carrinho.length ? 'none' : 'block';
+  $('bloco-form').classList.toggle('escondido', !carrinho.length);
+  $('totais').classList.toggle('escondido', !carrinho.length);
+  $('cont-topo').style.display = carrinho.length ? 'grid' : 'none';
+
+  $('carrinho-lista').innerHTML = carrinho.map(l => `
+    <div class="linha">
+      <div class="linha-info">
+        <strong>${esc(l.nome)}</strong>
+        ${l.resumo ? `<span style="display:block;font-size:.71rem;color:var(--amarelo);margin:2px 0 3px;line-height:1.35">${esc(l.resumo)}</span>` : ''}
+        <em>${R$(l.preco)} × ${l.qtd} = <b>${R$(l.preco*l.qtd)}</b></em>
+      </div>
+      <div class="qtd">
+        <button data-menos="${esc(l.chave)}">−</button>
+        <span>${l.qtd}</span>
+        <button data-mais="${esc(l.chave)}">+</button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-mais]').forEach(b => b.onclick = () => mudarQtd(b.dataset.mais, 1));
+  document.querySelectorAll('[data-menos]').forEach(b => b.onclick = () => mudarQtd(b.dataset.menos, -1));
+
+  if ($('t-sub')) $('t-sub').textContent = R$(subtotal());
+  if ($('t-total')) $('t-total').textContent = R$(total());
+  if (typeof atualizarBarra === 'function') atualizarBarra();
+
+  const prazo = modoEntrega() === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega;
+  $('aviso-pedido').innerHTML = '⏱️ Prazo estimado: <b>' + prazo + ' minutos</b> após confirmarmos o pedido. Entrega grátis.';
+}
+
+/* --------------------------- ENDEREÇO E PAGAMENTO --------------------------- */
+function enderecoTexto(){
+  if (modoEntrega() === 'retirada') return 'RETIRADA NA LOJA';
+  let e = `${$('f-rua').value.trim()}, ${$('f-num').value.trim()}`;
+  if ($('f-comp').value.trim()) e += ' — ' + $('f-comp').value.trim();
+  e += '\nBairro: ' + $('f-bairro').value.trim();
+  if ($('f-ref').value.trim()) e += '\nRef.: ' + $('f-ref').value.trim();
+  return e;
+}
+
+function pagamentoTexto(){
+  const p = document.querySelector('input[name=pago]:checked').value;
+  if (p === 'Cartão') return 'Cartão — ' + $('f-parcela').value;
+  if (p === 'Dinheiro'){
+    const t = $('f-troco').value.trim();
+    return t ? 'Dinheiro — troco para ' + t : 'Dinheiro — não precisa de troco';
+  }
+  return 'Pix';
+}
+
+function validar(){
+  const f = [];
+  if (!carrinho.length) f.push('carrinho vazio');
+  if (!$('f-nome').value.trim()) f.push('nome');
+  if (!$('f-tel').value.trim()) f.push('WhatsApp');
+  if (modoEntrega() === 'entrega'){
+    if (!$('f-rua').value.trim()) f.push('rua');
+    if (!$('f-num').value.trim()) f.push('número');
+    if (!$('f-bairro').value.trim()) f.push('bairro');
+  }
+  return f;
+}
+
+/* --------------------------- ENVIAR --------------------------- */
+function abrirConfirmacao(){
+  const f = validar();
+  if (f.length){ toast('Falta preencher: ' + f.join(', '), true); return; }
+
+  const itens = carrinho.map(l =>
+    `<div class="l"><span>${l.qtd}× ${esc(l.nome)}</span><span>${R$(l.preco*l.qtd)}</span></div>`).join('');
+  const prazo = modoEntrega() === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega;
+
+  $('resumo').innerHTML = `
+    ${itens}
+    <div class="l"><span>Entrega</span><span style="color:var(--verde)">Grátis</span></div>
+    <div class="l"><span><b>Total</b></span><span style="color:var(--amarelo)"><b>${R$(total())}</b></span></div>
+    <div class="l" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--borda)">
+      <span>${esc($('f-nome').value.trim())}</span>
+      <span>${modoEntrega() === 'entrega' ? '🛵 Entrega' : '🏪 Retirada'}</span>
+    </div>
+    <div class="l" style="color:var(--cinza)"><span>Pagamento</span><span>${esc(pagamentoTexto())}</span></div>
+    <div class="l" style="color:var(--cinza)"><span>Prazo</span><span>${prazo} min após aceite</span></div>`;
+  $('fundo').classList.add('on');
+}
+
+async function confirmar(){
+  if (!lojaAberta){ toast('A loja está fechada agora. Voltamos no horário!', true); return; }
+  const btn = $('btn-confirmar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  try {
+    const r = await fetch('/api/pedido', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        nome: $('f-nome').value.trim(),
+        tel: $('f-tel').value.trim(),
+        modo: modoEntrega(),
+        endereco: enderecoTexto(),
+        taxa: taxa(),
+        pagamento: pagamentoTexto(),
+        obs: $('f-obs').value.trim(),
+        itens: carrinho.map(l => ({nome:l.nome, preco:l.preco, qtd:l.qtd, complementos:l.resumo || ''}))
+      })
+    });
+    if (!r.ok) throw new Error('falhou');
+    const d = await r.json();
+
+    pedidoAtual = d.id;
+    $('fundo').classList.remove('on');
+    carrinho = [];
+    ['f-nome','f-tel','f-rua','f-num','f-comp','f-bairro','f-ref','f-troco','f-obs']
+      .forEach(id => $(id).value = '');
+    renderCarrinho();
+    toast('Pedido ' + d.numPedido + ' enviado! 🔥');
+    abrirAcompanhamento();
+
+  } catch(e){
+    toast('Não conseguimos enviar. Tente de novo.', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔥 Confirmar pedido';
+  }
+}
+
+/* --------------------------- ACOMPANHAMENTO --------------------------- */
+const ETAPAS = [
+  {id:'novo',      icone:'📥', titulo:'Pedido recebido',        desc:'A Blaze Burger recebeu seu pedido'},
+  {id:'preparo',   icone:'👨‍🍳', titulo:'Na chapa',              desc:'Estamos preparando agora'},
+  {id:'saiu',      icone:'🛵', titulo:'Saiu para entrega',      desc:'O motoboy está a caminho'},
+  {id:'concluido', icone:'✅', titulo:'Entregue',               desc:'Bom apetite!'}
+];
+
+const ETAPAS_RETIRADA = [
+  {id:'novo',      icone:'📥', titulo:'Pedido recebido',        desc:'A Blaze Burger recebeu seu pedido'},
+  {id:'preparo',   icone:'👨‍🍳', titulo:'Na chapa',              desc:'Estamos preparando agora'},
+  {id:'concluido', icone:'🏪', titulo:'Pronto para retirada',   desc:'Pode vir buscar!'}
+];
+
+function abrirAcompanhamento(){
+  $('fundo-acompanhar').classList.add('on');
+  ligarFonte();
+  atualizarAcompanhamento();
+}
+
+function ligarFonte(){
+  if (fonte) fonte.close();
+  if (!pedidoAtual) return;
+  fonte = new EventSource('/eventos/cliente?id=' + pedidoAtual);
+  fonte.addEventListener('pedido', ev => {
+    const p = JSON.parse(ev.data);
+    if (p && p.status) { renderAcompanhamento(p); }
+  });
+  fonte.addEventListener('status', () => atualizarAcompanhamento());
+  fonte.addEventListener('mensagem', ev => {
+    const m = JSON.parse(ev.data);
+    adicionarMensagem(m);
+  });
+}
+
+async function atualizarAcompanhamento(){
+  if (!pedidoAtual) return;
+  try {
+    const r = await fetch('/api/acompanhar/' + pedidoAtual);
+    if (!r.ok) throw new Error('nao achou');
+    const p = await r.json();
+    renderAcompanhamento(p);
+  } catch(e){}
+}
+
+function renderAcompanhamento(p){
+  const etapas = p.modo === 'retirada' ? ETAPAS_RETIRADA : ETAPAS;
+  const atual = etapas.findIndex(e => e.id === p.status);
+  const cancelado = p.status === 'cancelado';
+
+  $('ac-titulo').innerHTML = 'Pedido ' + esc(p.numPedido);
+  $('ac-num').textContent = p.numPedido;
+  $('ac-total').textContent = R$(p.total);
+
+  $('passos').innerHTML = etapas.map((e,i) => {
+    const feito = !cancelado && i < atual;
+    const ehAtual = !cancelado && i === atual;
+    return `<div class="passo ${feito?'feito':''} ${ehAtual?'atual':''}">
+      <div class="marca">${feito ? '✓' : e.icone}</div>
+      <div class="passo-txt">
+        <strong>${e.titulo}</strong>
+        <small>${e.desc}</small>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (cancelado){
+    $('passos').innerHTML = `<div style="text-align:center;padding:16px;color:#ff8b7d">
+      Este pedido foi cancelado. Fale com a gente no WhatsApp se precisar.</div>`;
+  }
+
+  // cronômetro
+  const crono = $('cronometro');
+  crono.className = 'cronometro';
+  if (cancelado){
+    $('crono-rot').textContent = 'Pedido cancelado';
+    $('crono-tempo').textContent = '—';
+    $('crono-sub').textContent = 'Fale com a Blaze Burger';
+  } else if (!p.prazoEm){
+    $('crono-rot').textContent = 'Aguardando confirmação';
+    $('crono-tempo').textContent = '--:--';
+    $('crono-sub').textContent = 'O prazo de ' + (p.modo === 'retirada' ? PRAZOS.retirada : PRAZOS.entrega) +
+      ' minutos começa quando aceitarmos o pedido';
+  } else if (p.status === 'concluido'){
+    $('crono-rot').textContent = 'Pedido concluído';
+    $('crono-tempo').textContent = '✓';
+    $('crono-sub').textContent = p.modo === 'retirada' ? 'Retirado na loja' : 'Entregue com sucesso';
+  } else {
+    $('crono-rot').textContent = 'Previsão de ' + (p.modo === 'retirada' ? 'retirada' : 'entrega');
+    $('crono-sub').textContent = 'Prazo de ' + p.prazoMinutos + ' minutos';
+    mostrarCronometro(p.prazoEm);
+  }
+
+  // chat existente
+  if (Array.isArray(p.chat) && p.chat.length){
+    $('chat-msgs').innerHTML = '';
+    p.chat.forEach(adicionarMensagem);
+  }
+}
+
+/* cronômetro regressivo */
+let intervaloCrono = null;
+function mostrarCronometro(prazoEm){
+  clearInterval(intervaloCrono);
+  const alvo = new Date(prazoEm).getTime();
+  const tick = () => {
+    const resta = alvo - Date.now();
+    const crono = $('cronometro');
+    if (resta <= 0){
+      const passou = Math.floor(-resta / 60000);
+      $('crono-tempo').textContent = '+' + passou + ' min';
+      crono.className = 'cronometro estourado';
+      $('crono-sub').textContent = 'Está quase saindo! Obrigado pela paciência.';
+      return;
+    }
+    const min = Math.floor(resta / 60000);
+    const seg = Math.floor((resta % 60000) / 1000);
+    $('crono-tempo').textContent = String(min).padStart(2,'0') + ':' + String(seg).padStart(2,'0');
+    crono.className = 'cronometro' + (min < 10 ? ' alerta' : '');
+  };
+  tick();
+  intervaloCrono = setInterval(tick, 1000);
+}
+
+/* --------------------------- TELA DO PRODUTO --------------------------- */
+let produtoAberto = null;   // {prod, escolhas:{gid:[nomes]}, qtd}
+
+function abrirProduto(prod){
+  produtoAberto = {prod, escolhas:{}, qtd:1};
+  // grupo obrigatorio de escolha unica: ja marca a primeira opcao
+  (prod.grupos || []).forEach(g => {
+    produtoAberto.escolhas[g.id] = [];
+    // grupo obrigatório de escolha única já vem marcado com a primeira opção,
+    // para o cliente nunca travar sem entender por quê
+    if (g.obrigatorio && Number(g.max) === 1 && g.opcoes && g.opcoes.length){
+      produtoAberto.escolhas[g.id] = [g.opcoes[0].nome];
+    }
+  });
+
+  $('pd-nome').textContent = prod.nome;
+  $('pd-desc').textContent = prod.desc || '';
+  $('pd-preco').textContent = R$(prod.preco);
+  desenharProduto();
+  $('prod-fundo').classList.add('on');
+}
+
+function desenharProduto(){
+  const {prod, escolhas, qtd} = produtoAberto;
+
+  $('pd-grupos').innerHTML = (prod.grupos || []).map(g => {
+    const unica = g.max === 1;
+    const marcadas = escolhas[g.id] || [];
+    const regra = g.obrigatorio
+      ? (unica ? 'Escolha 1' : 'Escolha ' + g.min + ' a ' + g.max)
+      : (unica ? 'Escolha 1' : 'Opcional · até ' + g.max);
+    const dica = g.obrigatorio
+      ? 'Você precisa escolher ' + (unica ? '1 opção' : g.min + ' opções') + ' para continuar'
+      : 'Pode escolher mais de uma';
+
+    const opcoes = g.opcoes.map(o => {
+      const marcada = marcadas.includes(o.nome);
+      return `<div class="opc ${marcada?'marcada':''}" data-grupo="${esc(g.id)}" data-opcao="${esc(o.nome)}">
+        <span class="caixa ${unica?'redonda':'quadrada'}">${marcada?'✓':''}</span>
+        <span class="nome">${esc(o.nome)}</span>
+        <span class="valor ${Number(o.preco)===0?'gratis':''}">${Number(o.preco)===0 ? 'Grátis' : '+ ' + R$(o.preco)}</span>
+      </div>`;
+    }).join('');
+
+    return `<div class="grp">
+      <div class="grp-cab">
+        <h4>${esc(g.nome)}</h4>
+        <span class="grp-regra ${g.obrigatorio?'obrig':'opc'}">${regra}</span>
+      </div>
+      <div class="grp-dica">${dica}</div>
+      ${opcoes}
+    </div>`;
+  }).join('') || '<div class="grp"><div class="grp-dica">Este item não tem complementos.</div></div>';
+
+  // eventos das opcoes
+  document.querySelectorAll('.opc').forEach(el => el.onclick = () => {
+    const gid = el.dataset.grupo;
+    const nome = el.dataset.opcao;
+    const g = (prod.grupos || []).find(x => x.id === gid);
+    if (!g) return;
+    const atuais = escolhas[gid] || [];
+
+    if (atuais.includes(nome)){
+      // desmarcar (só se não for obrigatório)
+      if (g.obrigatorio && atuais.length === 1) return;
+      escolhas[gid] = atuais.filter(n => n !== nome);
+    } else if (g.max === 1){
+      escolhas[gid] = [nome];              // escolha unica: troca
+    } else if (atuais.length < g.max){
+      escolhas[gid] = atuais.concat([nome]);  // multipla: soma
+    } else {
+      toast('Você pode escolher até ' + g.max + ' em "' + g.nome + '"', true);
+      return;
+    }
+    desenharProduto();
+  });
+
+  $('pd-qtd').textContent = qtd;
+
+  // preço no cabeçalho, sempre atualizado
+  $('pd-preco').textContent = R$((prod.preco || 0) * 1);
+
+  // botão: se falta escolher algo obrigatório, diz o que falta
+  const faltando = (prod.grupos || []).filter(g =>
+    g.obrigatorio && !((escolhas[g.id] || []).length));
+
+  if (faltando.length){
+    $('pd-add').textContent = 'Escolha: ' + faltando.map(g => g.nome).join(', ');
+    $('pd-add').disabled = true;
+  } else {
+    $('pd-add').textContent = 'Adicionar · ' + R$(precoProduto());
+    $('pd-add').disabled = false;
+  }
+
+  // aviso logo acima do botão explicando o que falta
+  let aviso = document.getElementById('pd-aviso');
+  if (!aviso){
+    aviso = document.createElement('div');
+    aviso.id = 'pd-aviso';
+    aviso.style.cssText = 'font-size:.76rem;line-height:1.4;margin-bottom:10px;padding:9px 12px;' +
+      'border-radius:0 9px 9px 0;border-left:3px solid var(--amarelo);background:rgba(242,183,5,.1);color:var(--creme)';
+    document.querySelector('.prod-pe').insertBefore(aviso, document.querySelector('.prod-qtd'));
+  }
+  if (faltando.length){
+    aviso.style.display = 'block';
+    aviso.innerHTML = '⚠️ Falta escolher: <b>' + faltando.map(g => esc(g.nome)).join(', ') +
+                      '</b>. Role a lista acima e marque a opção.';
+  } else {
+    aviso.style.display = 'none';
+  }
+}
+
+function precoProduto(){
+  const {prod, escolhas, qtd} = produtoAberto;
+  let p = prod.preco;
+  Object.keys(escolhas).forEach(gid => {
+    const g = (prod.grupos || []).find(x => x.id === gid);
+    if (!g) return;
+    (escolhas[gid] || []).forEach(nm => {
+      const o = g.opcoes.find(x => x.nome === nm);
+      if (o) p += Number(o.preco) || 0;
+    });
+  });
+  return p * qtd;
+}
+
+function podeAdicionar(){
+  const {prod, escolhas} = produtoAberto;
+  return (prod.grupos || []).every(g => {
+    if (!g.obrigatorio) return true;
+    return (escolhas[g.id] || []).length >= g.min;
+  });
+}
+
+$('pd-fechar').onclick = () => $('prod-fundo').classList.remove('on');
+$('prod-fundo').onclick = e => { if (e.target === $('prod-fundo')) $('prod-fundo').classList.remove('on'); };
+$('pd-mais').onclick = () => { if (produtoAberto.qtd < 20) produtoAberto.qtd++; desenharProduto(); };
+$('pd-menos').onclick = () => { if (produtoAberto.qtd > 1) produtoAberto.qtd--; desenharProduto(); };
+$('pd-add').onclick = () => {
+  if (!produtoAberto){ toast('Nada selecionado', true); return; }
+  if (!podeAdicionar()){
+    const faltando = (produtoAberto.prod.grupos || [])
+      .filter(g => g.obrigatorio && !((produtoAberto.escolhas[g.id]||[]).length));
+    if (faltando.length) toast('Escolha: ' + faltando.map(g => g.nome).join(', '), true);
+    return;
+  }
+  try {
+    addItem(produtoAberto.prod.nome, produtoAberto.escolhas, produtoAberto.qtd);
+    $('prod-fundo').classList.remove('on');
+  } catch(err){
+    console.error('falha ao adicionar:', err);
+    toast('Não consegui adicionar este item', true);
+  }
+  produtoAberto = null;
+};
+
+/* --------------------------- CHAT --------------------------- */
+function adicionarMensagem(m){
+  const caixa = $('chat-msgs');
+  const vazio = caixa.querySelector('.chat-vazio');
+  if (vazio) vazio.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + (m.de === 'cliente' ? 'cliente' : 'loja');
+  div.innerHTML = esc(m.texto) + '<span class="hora">' + esc(m.emTexto) + '</span>';
+  caixa.appendChild(div);
+  caixa.scrollTop = caixa.scrollHeight;
+}
+
+async function enviarMensagem(){
+  const campo = $('chat-input');
+  const texto = campo.value.trim();
+  if (!texto || !pedidoAtual) return;
+  campo.value = '';
+  adicionarMensagem({de:'cliente', texto, emTexto: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  try {
+    await fetch('/api/chat/cliente', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id: pedidoAtual, texto})
+    });
+  } catch(e){ toast('Mensagem não enviada', true); }
+}
+
+/* --------------------------- EVENTOS --------------------------- */
+$('btn-enviar').onclick = abrirConfirmacao;
+$('btn-confirmar').onclick = confirmar;
+$('btn-voltar').onclick = () => $('fundo').classList.remove('on');
+$('mod-fechar').onclick = () => $('fundo').classList.remove('on');
+$('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').classList.remove('on'); };
+
+$('ac-fechar').onclick = () => $('fundo-acompanhar').classList.remove('on');
+$('fundo-acompanhar').onclick = e => { if (e.target === $('fundo-acompanhar')) $('fundo-acompanhar').classList.remove('on'); };
+
+$('chat-enviar').onclick = enviarMensagem;
+$('chat-input').onkeydown = e => { if (e.key === 'Enter') enviarMensagem(); };
+
+$('btn-limpar').onclick = () => {
+  if (!carrinho.length) return;
+  if (confirm('Remover todos os itens?')){ carrinho = []; renderCarrinho(); toast('Carrinho limpo'); }
+};
+
+document.querySelectorAll('input[name=modo]').forEach(r => r.onchange = () => {
+  $('campos-entrega').style.display = modoEntrega() === 'entrega' ? 'block' : 'none';
+  renderCarrinho();
+});
+document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = () => {
+  const p = document.querySelector('input[name=pago]:checked').value;
+  $('campos-cartao').classList.toggle('escondido', p !== 'Cartão');
+  $('campos-troco').classList.toggle('on', p === 'Dinheiro');
+});
+
+/* --------------------------- TOAST --------------------------- */
+let tTimer = null;
+function toast(msg, erro){
+  const t = $('toast');
+  t.textContent = msg; t.classList.toggle('erro', !!erro); t.classList.add('on');
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+/* --------------------------- INICIA --------------------------- */
+carregarLoja();
+
+// se o cliente recarregar a página, tenta recuperar o último pedido
+const ultimo = localStorage.getItem('blaze_ultimo_pedido');
+if (ultimo){
+  pedidoAtual = Number(ultimo);
+  fetch('/api/acompanhar/' + pedidoAtual).then(r => {
+    if (r.ok) abrirAcompanhamento();
+    else localStorage.removeItem('blaze_ultimo_pedido');
+  }).catch(() => {});
+}
+const _conf = confirmar;
+confirmar = async function(){
+  await _conf();
+  if (pedidoAtual) localStorage.setItem('blaze_ultimo_pedido', String(pedidoAtual));
+};
+
+/* ================= TELA DE FECHAMENTO ================= */
+function abrirFecho(){
+  if (!carrinho.length){ toast('Seu carrinho está vazio', true); return; }
+  if (!lojaAberta){ toast('A loja está fechada agora. Voltamos no horário!', true); return; }
+
+  // resumo dos itens escolhidos
+  $('fecho-itens').innerHTML = carrinho.map(l => `
+    <div class="fi">
+      <span class="q">${l.qtd}x</span>
+      <span class="n">${esc(l.nome)}${l.resumo ? `<em>${esc(l.resumo)}</em>` : ''}</span>
+      <span class="v">${R$(l.preco*l.qtd)}</span>
+    </div>`).join('');
+
+  atualizarTotais();
+  $('fecho-fundo').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharFecho(){
+  $('fecho-fundo').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+function atualizarTotais(){
+  const s = $('t-sub'), t = $('t-total');
+  if (s) s.textContent = R$(subtotal());
+  if (t) t.textContent = R$(total());
+}
+
+function atualizarBarra(){
+  const n = carrinho.reduce((a,l) => a + l.qtd, 0);
+  const barra = $('barra-carrinho');
+  const qtd = $('bc-qtd');
+  if (qtd) qtd.textContent = n;
+  if (barra) barra.classList.toggle('on', n > 0);
+  document.body.classList.toggle('tem-carrinho', n > 0);
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  const bc = $('barra-carrinho');
+  if (bc) bc.onclick = abrirFecho;
+  const bcon = $('btn-concluir');
+  if (bcon) bcon.onclick = abrirFecho;
+  const bf = $('fecho-fechar');
+  if (bf) bf.onclick = fecharFecho;
+  const ff = $('fecho-fundo');
+  if (ff) ff.onclick = e => { if (e.target === ff) fecharFecho(); };
+});
+
+</script>
+</body>
+</html>

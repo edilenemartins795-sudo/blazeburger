@@ -464,6 +464,28 @@
   .canc-acoes{padding:0 17px 17px;display:grid;gap:8px}
   .canc-confirmar{background:var(--brasa);color:#fff}
   .canc-confirmar:hover{background:#e04232}
+
+  /* ================= FECHAMENTO DO DIA ================= */
+  .fech-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:22px}
+  .fech-card{background:linear-gradient(180deg,#241a11,var(--carvao));border:1.5px solid var(--borda);border-radius:13px;padding:14px 16px}
+  .fech-card span{font-size:.65rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+  .fech-card b{display:block;font-size:1.5rem;font-weight:900;margin-top:3px;line-height:1.15}
+  .fech-card.dinheiro b{color:var(--amarelo)}
+  .fech-card.pedidos b{color:#7cb1fb}
+  .fech-card.ticket b{color:#b49bfa}
+  .fech-card.cancel b{color:#ff8b7d}
+  .fech-card small{display:block;font-size:.68rem;color:var(--cinza2);margin-top:3px}
+  .fech-titulo{font-size:.85rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--amarelo);margin:22px 0 9px;padding-bottom:6px;border-bottom:1px solid var(--borda)}
+  .fech-pos{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--carvao2);color:var(--cinza);font-size:.7rem;font-weight:900}
+  .fech-pos.top1{background:var(--amarelo);color:var(--marrom)}
+  .fech-pos.top2{background:#c9c9c9;color:#222}
+  .fech-pos.top3{background:#c98a4b;color:#241a11}
+  .resumo-fundo{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+  .resumo-fundo.on{display:flex}
+  .resumo-caixa{background:var(--carvao);border:1.5px solid var(--amarelo);border-radius:17px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+  .resumo-top{padding:16px 18px;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:10px}
+  .resumo-top h3{font-size:1.02rem;font-weight:900;flex:1;color:var(--amarelo)}
+  .resumo-corpo{padding:18px}
 </style>
 </head>
 <body>
@@ -509,6 +531,7 @@
 <div class="abas">
   <button class="aba on" data-aba="pedidos">📋 Pedidos <span class="n zero" id="aba-n">0</span></button>
   <button class="aba" data-aba="historico">📊 Histórico e Faturamento</button>
+  <button class="aba" data-aba="fechamento">💰 Fechamento do dia</button>
 </div>
 
 <div class="metricas" id="metricas">
@@ -553,6 +576,31 @@
     </tr></thead>
     <tbody id="corpo-hist"></tbody>
   </table>
+</div>
+
+<div class="painel-hist" id="painel-fech" style="display:none">
+  <div class="filtros">
+    <button class="filtro on" data-ff="hoje">Hoje</button>
+    <button class="filtro" data-ff="ontem">Ontem</button>
+    <button class="filtro" data-ff="7dias">Últimos 7 dias</button>
+    <button class="filtro" data-ff="mes">Este mês</button>
+    <span style="margin-left:auto;font-size:.76rem;color:var(--cinza)" id="fech-periodo"></span>
+  </div>
+  <div class="fech-grade" id="fech-grade"></div>
+  <h4 class="fech-titulo">🍔 Os 10 mais vendidos</h4>
+  <table>
+    <thead><tr><th>#</th><th>Item</th><th style="text-align:right">Qtd</th><th style="text-align:right">Faturou</th></tr></thead>
+    <tbody id="fech-ranking"></tbody>
+  </table>
+  <h4 class="fech-titulo">💳 Formas de pagamento</h4>
+  <table>
+    <thead><tr><th>Forma</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Total</th></tr></thead>
+    <tbody id="fech-pagamentos"></tbody>
+  </table>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
+    <button class="btn-mini" id="fech-exportar">⬇️ Exportar CSV do período</button>
+    <button class="btn-mini" id="fech-backup">💾 Salvar backup no navegador</button>
+  </div>
 </div>
 
 <div class="fundo" id="fundo">
@@ -628,6 +676,21 @@
     <div class="canc-acoes">
       <button class="cb canc-confirmar" id="canc-ok" style="padding:13px">🚫 Confirmar cancelamento</button>
       <button class="cb cinza" id="canc-voltar">Voltar sem cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RESUMO DAS 23H ================= -->
+<div class="resumo-fundo" id="resumo-fundo">
+  <div class="resumo-caixa">
+    <div class="resumo-top">
+      <h3 id="resumo-titulo">💰 Fechamento do dia</h3>
+      <button class="mod-x" id="resumo-fechar">x</button>
+    </div>
+    <div class="resumo-corpo" id="resumo-corpo"></div>
+    <div class="mod-acao" style="padding:0 18px 18px;display:grid;gap:8px">
+      <button class="cb principal" id="resumo-ver" style="padding:12px">Ver fechamento completo</button>
+      <button class="cb cinza" id="resumo-ok">Fechar</button>
     </div>
   </div>
 </div>
@@ -1116,10 +1179,13 @@ document.querySelectorAll('.aba').forEach(b => b.onclick = () => {
   document.querySelectorAll('.aba').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); abaAtual = b.dataset.aba;
   const ehPedidos = abaAtual === 'pedidos';
+  const ehFech    = abaAtual === 'fechamento';
   $('kanban').style.display = ehPedidos ? 'grid' : 'none';
   $('metricas').style.display = ehPedidos ? 'grid' : 'none';
-  $('painel-hist').style.display = ehPedidos ? 'none' : 'block';
-  if (!ehPedidos) renderHist();
+  $('painel-hist').style.display = (!ehPedidos && !ehFech) ? 'block' : 'none';
+  $('painel-fech').style.display = ehFech ? 'block' : 'none';
+  if (!ehPedidos && !ehFech) renderHist();
+  if (ehFech) renderFechamento();
 });
 
 /* --------------------------- INTERRUPTORES --------------------------- */
@@ -1567,6 +1633,216 @@ document.getElementById('ed-fundo').onclick = function(e){
 };
 document.getElementById('ed-salvar').onclick = salvarEditor;
 
+/* --------------------------- FECHAMENTO DO DIA --------------------------- */
+let filtroFech = 'hoje';
+
+function periodoFech(){
+  const agora = new Date();
+  const hoje0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+  const dia = 86400000;
+
+  return pedidos.filter(function(p){
+    const t = new Date(p.criadoEm).getTime();
+    if (filtroFech === 'hoje')   return t >= hoje0;
+    if (filtroFech === 'ontem')  return t >= hoje0 - dia && t < hoje0;
+    if (filtroFech === '7dias')  return t >= hoje0 - 6 * dia;
+    if (filtroFech === 'mes')    return t >= new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+    return true;
+  });
+}
+
+function renderFechamento(){
+  const lista = periodoFech();
+
+  const validos   = lista.filter(p => p.status !== 'cancelado');
+  const cancelados= lista.filter(p => p.status === 'cancelado');
+
+  const fatura    = validos.reduce((a,p) => a + Number(p.total||0), 0);
+  const totalCanc = cancelados.reduce((a,p) => a + Number(p.total||0), 0);
+  const ticket    = validos.length ? fatura / validos.length : 0;
+
+  const entrega  = lista.filter(p => p.modo === 'entrega').length;
+  const retirada = lista.filter(p => p.modo === 'retirada').length;
+
+  const rotulo = {hoje:'hoje', ontem:'ontem', '7dias':'últimos 7 dias', mes:'este mês'}[filtroFech] || '';
+  document.getElementById('fech-periodo').textContent = lista.length + ' pedido(s) · ' + rotulo;
+
+  // cartoes
+  document.getElementById('fech-grade').innerHTML = [
+    '<div class="fech-card pedidos"><span>Pedidos</span><b>' + lista.length + '</b>'
+      + '<small>' + entrega + ' entrega · ' + retirada + ' retirada</small></div>',
+    '<div class="fech-card dinheiro"><span>Faturamento</span><b>' + R$(fatura) + '</b>'
+      + '<small>sem os cancelados</small></div>',
+    '<div class="fech-card ticket"><span>Ticket médio</span><b>' + R$(ticket) + '</b>'
+      + '<small>' + validos.length + ' pedido(s) válidos</small></div>',
+    '<div class="fech-card cancel"><span>Cancelados</span><b>' + R$(totalCanc) + '</b>'
+      + '<small>' + cancelados.length + ' pedido(s)</small></div>'
+  ].join('');
+
+  // ranking dos itens
+  const cont = {};
+  lista.forEach(function(p){
+    (p.itens || []).forEach(function(it){
+      const nome = it.nome || '?';
+      if (!cont[nome]) cont[nome] = { qtd:0, total:0 };
+      cont[nome].qtd   += Number(it.qtd || 0);
+      cont[nome].total += Number(it.preco || 0) * Number(it.qtd || 0);
+    });
+  });
+  const rank = Object.keys(cont).map(function(k){
+    return { nome:k, qtd:cont[k].qtd, total:cont[k].total };
+  }).sort(function(a,b){ return b.qtd - a.qtd; }).slice(0, 10);
+
+  document.getElementById('fech-ranking').innerHTML = rank.length
+    ? rank.map(function(r, i){
+        const cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+        return '<tr><td><span class="fech-pos ' + cls + '">' + (i+1) + '</span></td>'
+             + '<td>' + esc(r.nome) + '</td>'
+             + '<td style="text-align:right;font-weight:800">' + r.qtd + '</td>'
+             + '<td style="text-align:right;color:var(--amarelo);font-weight:800">' + R$(r.total) + '</td></tr>';
+      }).join('')
+    : '<tr><td colspan="4" style="text-align:center;padding:26px;color:var(--cinza2)">Nenhum item no período</td></tr>';
+
+  // formas de pagamento
+  const pag = {};
+  lista.forEach(function(p){
+    const forma = String(p.pagamento || 'Não informado').split('—')[0].trim();
+    if (!pag[forma]) pag[forma] = { n:0, total:0 };
+    pag[forma].n++;
+    pag[forma].total += Number(p.total || 0);
+  });
+  const pags = Object.keys(pag).map(function(k){
+    return { forma:k, n:pag[k].n, total:pag[k].total };
+  }).sort(function(a,b){ return b.total - a.total; });
+
+  document.getElementById('fech-pagamentos').innerHTML = pags.length
+    ? pags.map(function(x){
+        return '<tr><td>' + esc(x.forma) + '</td>'
+             + '<td style="text-align:right">' + x.n + '</td>'
+             + '<td style="text-align:right;color:var(--amarelo);font-weight:800">' + R$(x.total) + '</td></tr>';
+      }).join('')
+    : '<tr><td colspan="3" style="text-align:center;padding:26px;color:var(--cinza2)">Nenhum pagamento no período</td></tr>';
+}
+
+/* ---------- resumo automatico das 23h ---------- */
+function resumoDoDia(){
+  const lista = periodoFech();
+  const validos = lista.filter(p => p.status !== 'cancelado');
+  const fatura = validos.reduce((a,p) => a + Number(p.total||0), 0);
+  const ticket = validos.length ? fatura / validos.length : 0;
+
+  const cont = {};
+  lista.forEach(p => (p.itens||[]).forEach(it => {
+    cont[it.nome] = (cont[it.nome]||0) + Number(it.qtd||0);
+  }));
+  const top = Object.keys(cont).sort((a,b) => cont[b]-cont[a]).slice(0,3);
+
+  const pag = {};
+  lista.forEach(p => {
+    const f = String(p.pagamento||'—').split('—')[0].trim();
+    pag[f] = (pag[f]||0) + Number(p.total||0);
+  });
+
+  return '<div style="display:grid;gap:10px">'
+    + '<div style="display:flex;justify-content:space-between"><span style="color:var(--cinza)">Pedidos</span><b>' + lista.length + '</b></div>'
+    + '<div style="display:flex;justify-content:space-between"><span style="color:var(--cinza)">Faturamento</span><b style="color:var(--amarelo)">' + R$(fatura) + '</b></div>'
+    + '<div style="display:flex;justify-content:space-between"><span style="color:var(--cinza)">Ticket médio</span><b style="color:#b49bfa">' + R$(ticket) + '</b></div>'
+    + '<hr style="border:none;border-top:1px dashed var(--borda);margin:4px 0">'
+    + '<div style="font-size:.7rem;color:var(--cinza2);text-transform:uppercase;font-weight:800">Mais vendidos</div>'
+    + (top.length ? top.map((n,i) => '<div style="display:flex;justify-content:space-between;font-size:.85rem"><span>' + (i+1) + '. ' + esc(n) + '</span><b>' + cont[n] + 'x</b></div>').join('') : '<div style="color:var(--cinza)">—</div>')
+    + '<hr style="border:none;border-top:1px dashed var(--borda);margin:4px 0">'
+    + '<div style="font-size:.7rem;color:var(--cinza2);text-transform:uppercase;font-weight:800">Pagamentos</div>'
+    + Object.keys(pag).map(f => '<div style="display:flex;justify-content:space-between;font-size:.85rem"><span>' + esc(f) + '</span><b>' + R$(pag[f]) + '</b></div>').join('')
+    + '</div>';
+}
+
+function abrirResumo(auto){
+  document.getElementById('resumo-titulo').textContent = auto
+    ? '💰 Fechamento do dia — ' + new Date().toLocaleDateString('pt-BR')
+    : '💰 Resumo do período';
+  document.getElementById('resumo-corpo').innerHTML = resumoDoDia();
+  document.getElementById('resumo-fundo').classList.add('on');
+}
+
+/* verifica a hora e mostra o resumo as 23h (uma vez por dia) */
+let resumoMostradoEm = '';
+setInterval(function(){
+  const agora = new Date();
+  const chave = agora.toLocaleDateString('pt-BR');
+  if (agora.getHours() === 23 && resumoMostradoEm !== chave){
+    resumoMostradoEm = chave;
+    try { localStorage.setItem('blaze_resumo_dia', chave); } catch(e){}
+    abrirResumo(true);
+  }
+}, 60000);
+
+document.getElementById('resumo-fechar').onclick = function(){ document.getElementById('resumo-fundo').classList.remove('on'); };
+document.getElementById('resumo-ok').onclick = document.getElementById('resumo-fechar').onclick;
+document.getElementById('resumo-fundo').onclick = function(e){
+  if (e.target === document.getElementById('resumo-fundo')) document.getElementById('resumo-fechar').onclick();
+};
+document.getElementById('resumo-ver').onclick = function(){
+  document.getElementById('resumo-fundo').classList.remove('on');
+  abaAtual = 'fechamento';
+  document.querySelectorAll('.aba').forEach(x => x.classList.toggle('on', x.dataset.aba === 'fechamento'));
+  document.getElementById('kanban').style.display = 'none';
+  document.getElementById('metricas').style.display = 'none';
+  document.getElementById('painel-hist').style.display = 'none';
+  document.getElementById('painel-fech').style.display = 'block';
+  renderFechamento();
+};
+
+/* filtros do fechamento */
+document.querySelectorAll('[data-ff]').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('[data-ff]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    filtroFech = b.dataset.ff;
+    renderFechamento();
+  };
+});
+
+/* exportar CSV */
+document.getElementById('fech-exportar').onclick = function(){
+  const lista = periodoFech();
+  if (!lista.length){ toast('Nenhum pedido no período', true); return; }
+
+  let csv = 'Pedido;Data;Cliente;Telefone;Modo;Endereco;Pagamento;Status;Total;Itens\n';
+  lista.forEach(function(p){
+    const itens = (p.itens||[]).map(i => i.qtd + 'x ' + i.nome).join(' + ');
+    csv += [
+      p.numPedido, p.criadoEmTexto, p.cliente && p.cliente.nome, p.cliente && p.cliente.tel,
+      p.modo, (p.endereco||'').replace(/\n/g,' '), p.pagamento, p.status,
+      Number(p.total||0).toFixed(2).replace('.', ','), itens
+    ].map(c => '"' + String(c==null?'':c).replace(/"/g,'""') + '"').join(';') + '\n';
+  });
+
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'blaze-pedidos-' + filtroFech + '.csv';
+  a.click();
+  toast('⬇️ CSV gerado');
+};
+
+/* backup no navegador */
+document.getElementById('fech-backup').onclick = function(){
+  try {
+    const anterior = JSON.parse(localStorage.getItem('blaze_backup') || '{}');
+    const pedidosBackup = anterior.pedidos || [];
+    const mapa = {};
+    pedidosBackup.forEach(p => mapa[p.id] = p);
+    pedidos.forEach(p => mapa[p.id] = p);      // o novo sobrepoe
+    const todos = Object.keys(mapa).map(k => mapa[k]);
+
+    localStorage.setItem('blaze_backup', JSON.stringify({
+      salvoEm: new Date().toISOString(),
+      pedidos: todos
+    }));
+    toast('💾 ' + todos.length + ' pedido(s) salvos no navegador');
+  } catch(e){ toast('Não consegui salvar o backup', true); }
+};
+
 /* --------------------------- TEMPO REAL --------------------------- */
 function conectar(){
   const es = new EventSource('/eventos');
@@ -1621,16 +1897,76 @@ function conectar(){
   };
 }
 
+/* Junta o que veio do servidor com o backup guardado no navegador.
+   Assim, se o Render hibernar e perder os dados, o histórico se
+   reconstroi a partir do que ficou salvo nesta máquina. */
+/* salva em silencio o que o servidor mandou, para o backup ficar sempre atual */
+function backupAutomatico(lista){
+  try {
+    const b = JSON.parse(localStorage.getItem('blaze_backup') || '{}');
+    const mapa = {};
+    (b.pedidos || []).forEach(p => { if (p && p.id) mapa[p.id] = p; });
+    (lista || []).forEach(p => { if (p && p.id) mapa[p.id] = p; });
+    const todos = Object.keys(mapa).map(k => mapa[k]);
+    localStorage.setItem('blaze_backup', JSON.stringify({
+      salvoEm: new Date().toISOString(), pedidos: todos
+    }));
+  } catch(e){}
+}
+
+function juntarComBackup(doServidor){
+  let backup = [];
+  try {
+    const b = JSON.parse(localStorage.getItem('blaze_backup') || '{}');
+    if (Array.isArray(b.pedidos)) backup = b.pedidos;
+  } catch(e){}
+
+  const mapa = {};
+  backup.forEach(p => { if (p && p.id) mapa[p.id] = p; });
+  (doServidor || []).forEach(p => { if (p && p.id) mapa[p.id] = p; });   // servidor manda
+
+  const todos = Object.keys(mapa).map(k => mapa[k]);
+  todos.sort((a,b) => new Date(b.criadoEm) - new Date(a.criadoEm));
+
+  const soBackup = todos.filter(p => !(doServidor || []).some(s => s.id === p.id)).length;
+  return { todos, soBackup };
+}
+
 async function carregar(){
   try {
     const r = await fetch('/api/pedidos');
     const d = await r.json();
-    pedidos = d.pedidos || [];
+    const doServidor = d.pedidos || [];
+    const j = juntarComBackup(doServidor);
+    pedidos = j.todos;
+
     if (typeof d.aceiteAutomatico === 'boolean') aceiteAuto = d.aceiteAutomatico;
     if (d.prazos) PRAZOS = d.prazos;
+
+    // avisa quando o historico veio em parte do backup
+    if (j.soBackup > 0){
+      const el = document.getElementById('fech-periodo');
+      if (el && abaAtual === 'fechamento'){
+        el.textContent += ' · ' + j.soBackup + ' do backup local';
+      }
+    }
+
+    backupAutomatico(doServidor);      // guarda sem o usuario precisar tocar
+
     render(); atualizarSw();
     if (abaAtual === 'historico') renderHist();
-  } catch(e){ toast('Não consegui carregar os pedidos', true); }
+    if (abaAtual === 'fechamento') renderFechamento();
+  } catch(e){
+    // sem servidor: usa so o backup
+    const j = juntarComBackup([]);
+    if (j.todos.length){
+      pedidos = j.todos;
+      render(); atualizarSw();
+      toast('Servidor indisponível — mostrando o backup local');
+    } else {
+      toast('Não consegui carregar os pedidos', true);
+    }
+  }
 }
 
 /* --------------------------- REINICIA CRONÔMETROS --------------------------- */

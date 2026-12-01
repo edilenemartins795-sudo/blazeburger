@@ -249,22 +249,41 @@
     body>*{display:none !important}
     #comanda{display:block !important}
     @page{size:80mm auto;margin:2mm}
-    #comanda{width:72mm;font-family:"Courier New",Courier,monospace;font-size:11px;line-height:1.34;color:#000}
+    /* TUDO em negrito forte: nada de texto fino na bobina */
+    #comanda{
+      width:72mm;font-family:"Courier New",Courier,monospace;
+      font-size:14px;line-height:1.5;color:#000;
+      font-weight:900;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    #comanda *{font-weight:900 !important;color:#000 !important}
     #comanda .c{text-align:center}
-    #comanda .b{font-weight:700}
-    #comanda .g{font-size:13px}
-    #comanda .gg{font-size:15px}
-    #comanda hr{border:none;border-top:1px dashed #000;margin:5px 0}
-    #comanda hr.s{border-top:1px solid #000}
-    #comanda .li{display:flex;justify-content:space-between;gap:6px}
-    #comanda .it{margin-bottom:4px}
-    #comanda .it .nm{display:block;font-weight:700;text-transform:uppercase}
-    #comanda .it .cmp{font-size:10px;padding-left:10px;line-height:1.3}
-    #comanda .it .cmp::before{content:"+"}
-    #comanda .obs-destaque{font-size:12px;font-weight:700;padding:3px 0}
-    #comanda .it .dt{display:flex;justify-content:space-between}
-    #comanda .gt{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+    #comanda .b{font-weight:900}
+    #comanda .g{font-size:16px}
+    #comanda .gg{font-size:19px;letter-spacing:.5px}
+    #comanda hr{border:none;border-top:2px dashed #000;margin:7px 0}
+    #comanda hr.s{border-top:2px solid #000;margin:8px 0}
+    #comanda .li{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+    #comanda .it{margin-bottom:9px}
+    #comanda .it .nm{display:block;text-transform:uppercase;font-size:15px}
+    #comanda .it .cmp{font-size:13px;padding-left:9px;line-height:1.5}
+    #comanda .it .cmp::before{content:"» "}
+    #comanda .it .dt{display:flex;justify-content:space-between;font-size:14px}
+    #comanda .bloco{margin-bottom:9px}
+    #comanda .rot{
+      font-size:13px;letter-spacing:.7px;
+      border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:5px;
+    }
+    #comanda .end{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55}
+    #comanda .obs{
+      border:2.5px solid #000;padding:7px 8px;font-size:14px;
+      white-space:pre-wrap;word-break:break-word;line-height:1.5;
+    }
+    #comanda .obs-cab{font-size:13px;text-align:center;letter-spacing:.8px;margin-bottom:6px}
+    #comanda .gt{display:flex;justify-content:space-between;font-size:18px}
     #comanda .w{white-space:pre-wrap;word-break:break-word}
+    #comanda .vazio{font-size:13px}
+    #comanda .rodape{font-size:12px}
   }
 
   @media(max-width:1100px){
@@ -765,51 +784,80 @@ function desde(iso){
 /* --------------------------- COMANDA 80mm --------------------------- */
 function comandaHTML(p){
   let h = '';
+
+  // ===== CABECALHO =====
   h += '<div class="c b gg">BLAZE BURGER</div>';
-  h += '<div class="c">Na brasa, do jeito certo</div>';
+  h += '<div class="c rodape">Na brasa, do jeito certo</div>';
   h += '<hr class="s">';
   h += '<div class="c b g">PEDIDO ' + esc(p.numPedido) + '</div>';
-  h += '<div class="c">' + esc(p.criadoEmTexto) + '</div>';
-  h += '<hr>';
-  h += '<div class="b">CLIENTE</div><div>' + esc(p.cliente.nome) + '</div>';
-  h += '<div>Tel: ' + esc(p.cliente.tel) + '</div>';
-  h += '<hr>';
+  h += '<div class="c rodape">' + esc(p.criadoEmTexto) + '</div>';
+  h += '<hr class="s">';
+
+  // ===== CLIENTE =====
+  h += '<div class="bloco">';
+  h +=   '<div class="rot">CLIENTE</div>';
+  h +=   '<div class="b" style="font-size:14px">' + esc(p.cliente.nome || '—') + '</div>';
+  h +=   '<div>Telefone: <span class="b">' + esc(p.cliente.tel || '—') + '</span></div>';
+  h += '</div>';
+
+  // ===== ENTREGA OU RETIRADA =====
+  h += '<div class="bloco">';
   if (p.modo === 'entrega'){
-    h += '<div class="b">ENDERECO DE ENTREGA</div><div class="w">' + esc(p.endereco) + '</div>';
+    h += '<div class="rot">ENDERECO DE ENTREGA</div>';
+    h += '<div class="end">' + esc(p.endereco || '—') + '</div>';
   } else {
-    h += '<div class="c b g">>>> RETIRADA NA LOJA <<<</div>';
+    h += '<div class="rot">COMO RECEBER</div>';
+    h += '<div class="c b g">*** RETIRADA NA LOJA ***</div>';
   }
-  h += '<hr><div class="b">ITENS</div>';
-  p.itens.forEach(i => {
-    // complementos do item, incluindo os gratuitos (molho, bebida do combo)
+  h += '</div>';
+
+  // ===== ITENS + COMPLEMENTOS =====
+  h += '<div class="rot">ITENS</div>';
+  (p.itens || []).forEach(function(i){
     const comps = String(i.complementos || '').split('\u00b7').map(x => x.trim()).filter(Boolean);
-    const temComp = comps.length > 0;
 
     h += '<div class="it">';
-    h += '<span class="nm">' + i.qtd + 'x ' + esc(i.nome) + '</span>';
-    if (temComp){
-      // uma linha por complemento, indentada, para a cozinha não pular nada
-      comps.forEach(c => { h += '<div class="cmp">' + esc(c) + '</div>'; });
-    }
-    h += '<div class="dt"><span>&nbsp;&nbsp;' + R$(i.preco) + '</span><span>' + R$(i.preco*i.qtd) + '</span></div>';
+    h +=   '<span class="nm">' + i.qtd + 'x ' + esc(i.nome) + '</span>';
+    comps.forEach(function(c){ h += '<div class="cmp">' + esc(c) + '</div>'; });
+    h +=   '<div class="dt"><span>unit. ' + R$(i.preco) + '</span><span>'
+         + R$(i.preco * i.qtd) + '</span></div>';
     h += '</div>';
   });
-  h += '<hr><div class="li"><span>Subtotal</span><span>' + R$(p.subtotal) + '</span></div>';
-  h += '<div class="li"><span>Entrega</span><span>GRATIS</span></div>';
-  h += '<hr class="s"><div class="gt"><span>TOTAL</span><span>' + R$(p.total) + '</span></div><hr class="s">';
-  h += '<div class="b">PAGAMENTO</div><div>' + esc(p.pagamento) + '</div>';
+
+  // ===== VALORES =====
+  h += '<hr class="s">';
+  h += '<div class="li"><span>Subtotal</span><span>' + R$(p.subtotal) + '</span></div>';
+  h += '<div class="li"><span>Taxa de entrega</span><span>'
+     + (p.entrega > 0 ? R$(p.entrega) : 'GRATIS') + '</span></div>';
+  h += '<hr class="s">';
+  h += '<div class="gt"><span>TOTAL</span><span>' + R$(p.total) + '</span></div>';
+  h += '<hr class="s">';
+
+  // ===== PAGAMENTO =====
+  h += '<div class="rot">PAGAMENTO</div>';
+  h += '<div class="b" style="font-size:14px">' + esc(p.pagamento || '—') + '</div>';
+
+  // ===== OBSERVACOES DO CLIENTE =====
   if (p.obs){
     h += '<hr class="s">';
-    h += '<div class="c b g">*** OBSERVACAO DO CLIENTE ***</div>';
-    h += '<div class="w obs-destaque">' + esc(p.obs) + '</div>';
-    h += '<hr class="s">';
+    h += '<div class="obs-cab">!! OBSERVACAO DO CLIENTE !!</div>';
+    h += '<div class="obs">' + esc(p.obs) + '</div>';
   }
+
+  // ===== PRAZO =====
   if (p.prazoEm){
-    h += '<hr><div class="b">PRAZO</div><div>' + p.prazoMinutos + ' min a partir do aceite</div>';
+    h += '<hr>';
+    h += '<div class="li"><span>Prazo</span><span class="b">' + p.prazoMinutos + ' min</span></div>';
+    h += '<div class="rodape">a partir do aceite (' + esc(p.aceitoEmTexto || '') + ')</div>';
   }
-  h += '<hr><div class="c">' + esc(p.aceitoEmTexto || p.criadoEmTexto) + '</div>';
-  h += '<div class="c b" style="margin-top:5px">Bom trabalho!</div>';
-  h += '<div class="c" style="margin-top:8px">.</div><div class="c">.</div>';
+
+  // ===== RODAPE =====
+  h += '<hr class="s">';
+  h += '<div class="c vazio">Confira o endereco e o telefone</div>';
+  h += '<div class="c rodape">' + esc(p.criadoEmTexto) + '</div>';
+  h += '<div class="c b rodape" style="margin-top:6px">Bom trabalho!</div>';
+  h += '<div class="c" style="margin-top:8px">.</div>';
+  h += '<div class="c">.</div>';
   return h;
 }
 
